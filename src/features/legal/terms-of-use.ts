@@ -31,7 +31,7 @@ export const TERMS_OF_USE: LegalDocumentContent = {
     {
       title: "The LMS and course access",
       paragraphs: [
-        "The platform may list published courses, lessons, and related learning materials. Enrollment and playback access are granted by Digica. In-app checkout is not available yet.",
+        "The platform may list published courses, lessons, and related learning materials. You can request a paid recorded course plan via WhatsApp. Digica activates playback access on your account after payment confirmation. Self-serve in-app checkout may be added later.",
         "Having an account does not by itself give you access to paid or restricted course content. Access depends on an active entitlement we associate with your account.",
         "We may update course materials, change availability, or revoke access when an entitlement expires or is withdrawn.",
       ],

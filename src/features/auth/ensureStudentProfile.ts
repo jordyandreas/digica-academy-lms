@@ -11,19 +11,47 @@ export async function ensureStudentProfile(
       ? user.user_metadata.full_name.trim()
       : "";
 
-  const { error } = await supabase.from("profiles").upsert(
-    {
+  const { data: existing, error: readError } = await supabase
+    .from("profiles")
+    .select("id, full_name, role")
+    .eq("id", user.id)
+    .maybeSingle();
+
+  if (readError) {
+    console.warn(
+      "[auth] Could not read profile:",
+      readError.message,
+    );
+    return;
+  }
+
+  // Never overwrite an existing admin role via LMS signup/sign-in.
+  if (!existing) {
+    const { error } = await supabase.from("profiles").insert({
       id: user.id,
       role: "student",
       ...(fullName ? { full_name: fullName } : {}),
-    },
-    { onConflict: "id", ignoreDuplicates: true }
-  );
+    });
+    if (error) {
+      console.warn(
+        "[auth] Could not create student profile:",
+        error.message,
+      );
+    }
+    return;
+  }
 
-  if (error) {
-    console.warn(
-      "[auth] Could not ensure profiles.role=student (trigger/RLS may already handle this):",
-      error.message
-    );
+  // Trigger often creates the row without full_name; fill it when metadata has one.
+  if (fullName && !existing.full_name?.trim()) {
+    const { error } = await supabase
+      .from("profiles")
+      .update({ full_name: fullName })
+      .eq("id", user.id);
+    if (error) {
+      console.warn(
+        "[auth] Could not backfill profiles.full_name:",
+        error.message,
+      );
+    }
   }
 }

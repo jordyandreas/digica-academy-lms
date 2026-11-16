@@ -89,6 +89,37 @@ export function buildGeneralWhatsAppUrl(): string | null {
   return buildWhatsAppUrl("Halo Admin Digica, saya ingin bertanya.");
 }
 
+/** Learner asks to buy a recorded course plan (1 plan = 1 course). Admin grants entitlement after payment. */
+export function buildCoursePurchaseWhatsAppUrl(input: {
+  courseTitle: string;
+  courseSlug: string;
+  participantName?: string | null;
+  email?: string | null;
+  priceLabel?: string | null;
+  customOfferMessage?: string | null;
+}): string | null {
+  const name = input.participantName?.trim() || null;
+  const email = input.email?.trim() || null;
+  const price = input.priceLabel?.trim() || null;
+  const custom = input.customOfferMessage?.trim() || null;
+
+  const text = [
+    "Halo Admin Digica,",
+    `Saya mau beli plan course: ${input.courseTitle}.`,
+    `Slug: ${input.courseSlug}`,
+    ...(price ? [`Harga (label): ${price}`] : []),
+    ...(name ? [`Nama: ${name}`] : []),
+    ...(email ? [`Email akun: ${email}`] : []),
+    ...(custom ? ["", custom] : []),
+    "",
+    "Mohon info detail pembayaran dan aktivasi akses recording-nya.",
+    "",
+    "Terima kasih.",
+  ].join("\n");
+
+  return buildWhatsAppUrl(text);
+}
+
 export function buildCheckInLinkHelpWhatsAppUrl(input?: {
   programName?: string | null;
 }): string | null {

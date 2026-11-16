@@ -3,13 +3,14 @@
 import { HeaderAuth } from "@/components/auth/HeaderAuth";
 import { LessonCurriculum } from "@/components/lesson/LessonCurriculum";
 import { LessonTabbedPanel } from "@/components/lesson/LessonTabbedPanel";
+import { CoursePurchaseButton } from "@/components/course/CoursePurchaseButton";
 import { LessonVideo } from "@/components/lesson/LessonVideo";
 import { Button } from "@/components/ui/button";
 import { useCourseAccess } from "@/features/courses/hooks/useCourseAccess";
 import { useLessonProgress } from "@/features/progress/hooks/useLessonProgress";
 import type { Course, Lesson, Module } from "@/lib/types";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { ChevronLeft, ListCollapse, Lock } from "lucide-react";
+import { ChevronLeft, ListCollapse, Lock, VideoOff } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState, useSyncExternalStore } from "react";
 
@@ -172,6 +173,26 @@ export function LessonPlayer({
                         videoUrl={lesson.videoUrl}
                         title={lesson.title}
                       />
+                    ) : canPlay ? (
+                      <div className="flex aspect-video w-full flex-col items-center justify-center gap-3 rounded-lg border border-zinc-200 bg-zinc-100 px-6 text-center">
+                        <VideoOff
+                          className="h-8 w-8 text-zinc-400"
+                          aria-hidden
+                        />
+                        <p className="text-sm font-medium text-zinc-800">
+                          Video not available yet
+                        </p>
+                        <p className="max-w-sm text-sm text-zinc-600">
+                          You have access to this course. Digica still needs to
+                          attach the YouTube Unlisted recording for this lesson
+                          in the admin dashboard.
+                        </p>
+                        <Button asChild variant="outline" size="sm">
+                          <Link href={`/courses/${course.slug}`}>
+                            Back to course
+                          </Link>
+                        </Button>
+                      </div>
                     ) : (
                       <div className="flex aspect-video w-full flex-col items-center justify-center gap-3 rounded-lg border border-zinc-200 bg-zinc-100 px-6 text-center">
                         <Lock className="h-8 w-8 text-zinc-400" aria-hidden />
@@ -179,9 +200,18 @@ export function LessonPlayer({
                           This lesson is locked
                         </p>
                         <p className="max-w-sm text-sm text-zinc-600">
-                          Enrollment is granted by Digica. You can still browse
-                          the course outline.
+                          Buy this plan via WhatsApp. Digica activates recording
+                          access on your account after payment. You can still
+                          browse the outline.
                         </p>
+                        <CoursePurchaseButton
+                          courseTitle={course.title}
+                          courseSlug={course.slug}
+                          priceLabel={course.priceLabel}
+                          tone="default"
+                          size="sm"
+                          className="mx-auto"
+                        />
                         <Button asChild variant="outline" size="sm">
                           <Link href={`/courses/${course.slug}`}>
                             Back to course
