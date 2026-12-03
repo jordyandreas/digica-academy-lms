@@ -22,18 +22,48 @@ export function getPromoMinSlots(initialSlots: number): number {
   return Math.max(3, Math.round(initialSlots * 0.2));
 }
 
+// Initial slots represent the last 15% of total capacity.
+const PROMO_INITIAL_REMAINING_RATIO = 0.15;
+
+export function getPromoFilledPercent(
+  slots: number,
+  initialSlots: number,
+): number {
+  const capacity = Math.round(initialSlots / PROMO_INITIAL_REMAINING_RATIO);
+  const filled = ((capacity - slots) / capacity) * 100;
+  return Math.min(99, Math.max(0, Math.round(filled)));
+}
+
+type PromoSlotLevel = "critical" | "warning" | "normal";
+
+function getPromoSlotLevel(
+  slots: number,
+  initialSlots: number,
+): PromoSlotLevel {
+  const criticalAt = Math.round((initialSlots * 6) / 15);
+  const warningAt = Math.round((initialSlots * 10) / 15);
+
+  if (slots <= criticalAt) return "critical";
+  if (slots <= warningAt) return "warning";
+  return "normal";
+}
+
 export function getPromoSlotNumberClass(
   slots: number,
   initialSlots: number,
 ): string {
-  const criticalAt = Math.round((initialSlots * 6) / 15);
-  const warningAt = Math.round((initialSlots * 10) / 15);
+  const level = getPromoSlotLevel(slots, initialSlots);
+  if (level === "critical") return "text-destructive";
+  if (level === "warning") return "text-amber-600";
+  return "text-brand-royal";
+}
 
-  if (slots <= criticalAt) {
-    return "text-destructive";
-  }
-  if (slots <= warningAt) {
-    return "text-amber-600";
-  }
-  return "text-brand-deep";
+export function getPromoSlotBarClass(
+  slots: number,
+  initialSlots: number,
+): string {
+  const level = getPromoSlotLevel(slots, initialSlots);
+  if (level === "critical") return "bg-destructive";
+  if (level === "warning") return "bg-amber-500";
+  return "bg-linear-to-r from-brand-royal to-brand-lavender";
 }

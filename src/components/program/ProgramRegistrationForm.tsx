@@ -21,7 +21,9 @@ import { toE164PhoneForInput } from "@/utils/phone";
 import { buildPaymentWhatsAppUrl } from "@/utils/admin-whatsapp";
 import {
   getPromoInitialSlots,
+  getPromoFilledPercent,
   getPromoMinSlots,
+  getPromoSlotBarClass,
   getPromoSlotNumberClass,
   PROMO_SLOT_TICK_MS,
   type PromoSlotProgramType,
@@ -118,6 +120,7 @@ function ProgramRegistrationFormInner({
   const minSlots = getPromoMinSlots(initialSlots);
   const [remainingSlots, setRemainingSlots] = useState(initialSlots);
   const [slotPulse, setSlotPulse] = useState(false);
+  const filledPercent = getPromoFilledPercent(remainingSlots, initialSlots);
 
   const occupation = form.watch("occupation");
   const selectedPackage = form.watch("selected_package");
@@ -520,19 +523,47 @@ function ProgramRegistrationFormInner({
                 />
 
                 {isWorkshopPromo ? (
-                  <p className="pt-1 text-sm font-medium text-muted-foreground">
-                    tersisa{" "}
-                    <span
-                      className={cn(
-                        "inline-block font-bold transition-all duration-300",
-                        getPromoSlotNumberClass(remainingSlots, initialSlots),
-                        slotPulse && "scale-110",
-                      )}
+                  <div className="space-y-2 pt-2">
+                    <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+                      <p className="text-base font-bold text-brand-deep">
+                        Hanya tersisa{" "}
+                        <span
+                          className={cn(
+                            "inline-block transition-all duration-300",
+                            getPromoSlotNumberClass(
+                              remainingSlots,
+                              initialSlots,
+                            ),
+                            slotPulse && "scale-110",
+                          )}
+                        >
+                          {remainingSlots} slot
+                        </span>
+                        !
+                      </p>
+                      <p className="text-sm text-muted-foreground">
+                        {filledPercent}% slot sudah terisi
+                      </p>
+                    </div>
+                    <div
+                      className="h-3 w-full overflow-hidden rounded-full bg-brand-surface"
+                      role="progressbar"
+                      aria-label="Slot sudah terisi"
+                      aria-valuemin={0}
+                      aria-valuemax={100}
+                      aria-valuenow={filledPercent}
                     >
-                      {remainingSlots}
-                    </span>{" "}
-                    slot
-                  </p>
+                      <div
+                        className={cn(
+                          "h-full rounded-full transition-all duration-500 ease-out",
+                          getPromoSlotBarClass(remainingSlots, initialSlots),
+                        )}
+                        style={{
+                          width: `${filledPercent}%`,
+                        }}
+                      />
+                    </div>
+                  </div>
                 ) : null}
 
                 {needsFriend ? (
