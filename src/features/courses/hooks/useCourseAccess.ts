@@ -101,10 +101,6 @@ export function useCourseAccess() {
     [purchasedCourseSlugs],
   );
 
-  const purchaseCourse = useCallback((_courseSlug: string) => {
-    // Enrollment is granted in SQL / later admin — not from the client.
-  }, []);
-
   const markLessonVisited = useCallback((lessonId: string) => {
     const data = readVisits();
     if (data.visitedLessons.includes(lessonId)) return;
@@ -120,7 +116,6 @@ export function useCourseAccess() {
 
   return {
     isPurchased,
-    purchaseCourse,
     markLessonVisited,
     isLessonVisited,
     purchasedCourseSlugs,

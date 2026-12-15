@@ -33,7 +33,7 @@ export default async function LessonPage({ params }: LessonPageProps) {
       course={course}
       lesson={lesson}
       module={resolved.module}
-      canPlay={Boolean(canPlay && playback?.videoUrl)}
+      canPlay={canPlay}
     />
   );
 }

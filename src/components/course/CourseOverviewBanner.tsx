@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useMemo, useState, useCallback } from "react";
+import { useMemo } from "react";
 import {
   AnimatePresence,
   motion,
@@ -12,9 +12,10 @@ import type { Course } from "@/lib/types";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { CourseProgress } from "@/app/courses/[courseSlug]/CourseProgress";
+import { CoursePurchaseButton } from "@/components/course/CoursePurchaseButton";
 import { useCourse } from "@/features/courses/hooks/useCourse";
 import { useCourseAccess } from "@/features/courses/hooks/useCourseAccess";
-import { Check, PlayCircle, ShoppingBag, Sparkles } from "lucide-react";
+import { Check, PlayCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface CourseOverviewBannerProps {
@@ -36,7 +37,6 @@ export function CourseOverviewBanner({ course }: CourseOverviewBannerProps) {
   const reduceMotion = useReducedMotion();
   const { isPurchased, isLessonVisited } = useCourseAccess();
   const { totalLessons, completedCount, isLessonCompleted } = useCourse(course);
-  const [enrolledFlash, setEnrolledFlash] = useState(false);
 
   const purchased = isPurchased(course.slug);
 
@@ -69,11 +69,6 @@ export function CourseOverviewBanner({ course }: CourseOverviewBannerProps) {
     if (!course.instructor) return null;
     return splitInstructorCredentials(course.instructor.credentials);
   }, [course.instructor]);
-
-  const handlePurchase = useCallback(() => {
-    setEnrolledFlash(true);
-    window.setTimeout(() => setEnrolledFlash(false), 3800);
-  }, []);
 
   const contentSpring = reduceMotion
     ? { duration: 0 }
@@ -227,19 +222,11 @@ export function CourseOverviewBanner({ course }: CourseOverviewBannerProps) {
                 </Button>
               ) : (
                 <>
-                  <motion.div
-                    whileTap={reduceMotion ? undefined : { scale: 0.97 }}
-                  >
-                    <Button
-                      type="button"
-                      size="default"
-                      className="gap-2 bg-primary-foreground px-5 text-primary hover:bg-primary-foreground/90 cursor-pointer"
-                      onClick={handlePurchase}
-                    >
-                      <ShoppingBag className="h-4 w-4" />
-                      Buy course
-                    </Button>
-                  </motion.div>
+                  <CoursePurchaseButton
+                    courseTitle={course.title}
+                    courseSlug={course.slug}
+                    priceLabel={course.priceLabel}
+                  />
                   <div className="flex min-w-0 flex-wrap gap-x-2.5 gap-y-1 items-center">
                     <span className="font-display text-4xl font-bold tabular-nums tracking-tight text-primary-foreground sm:text-5xl">
                       {course.priceLabel ?? "—"}
@@ -255,25 +242,9 @@ export function CourseOverviewBanner({ course }: CourseOverviewBannerProps) {
               <p className="text-xs text-primary-foreground/65">
                 {purchased
                   ? "Jump into the first lesson or pick one below."
-                  : "Enrollment is granted by Digica. In-app checkout is not available yet."}
+                  : "Chat Digica on WhatsApp to pay. Access is activated on your account after payment."}
               </p>
             </div>
-
-            <AnimatePresence>
-              {enrolledFlash && (
-                <motion.div
-                  initial={reduceMotion ? false : { opacity: 0, y: 8, scale: 0.96 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, y: -6 }}
-                  transition={{ type: "spring", stiffness: 380, damping: 28 }}
-                  className="inline-flex items-center gap-2 rounded-full border border-primary-foreground/25 bg-primary-foreground/15 px-4 py-2 text-xs font-medium text-primary-foreground backdrop-blur"
-                >
-                  <Sparkles className="h-3.5 w-3.5 shrink-0" aria-hidden />
-                  Checkout is not live yet. Digica grants access from the admin
-                  side.
-                </motion.div>
-              )}
-            </AnimatePresence>
           </motion.div>
         </div>
 

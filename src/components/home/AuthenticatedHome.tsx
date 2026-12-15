@@ -146,7 +146,8 @@ export function AuthenticatedHome({
                   No active lesson yet
                 </p>
                 <p className="mt-1 text-sm text-zinc-600">
-                  Enroll in a course to start tracking progress and resume from here.
+                  Buy a plan via WhatsApp, wait for Digica to activate access, then
+                  resume from here.
                 </p>
                 <Button asChild className="mt-6 rounded-full" size="lg">
                   <Link href="/courses">Browse courses</Link>
@@ -173,10 +174,10 @@ export function AuthenticatedHome({
           <div className="mx-auto max-w-6xl space-y-8">
             <div className="space-y-2">
               <h2 className="font-display text-xl font-semibold tracking-tight text-zinc-900 md:text-2xl">
-                My courses
+                My learning
               </h2>
               <p className="max-w-xl text-sm text-zinc-600">
-                Courses you&apos;ve enrolled in and your progress.
+                Recorded courses with active access on your account.
               </p>
             </div>
 
@@ -193,8 +194,8 @@ export function AuthenticatedHome({
             ) : (
               <Card className="border border-zinc-200/90 bg-white p-8 text-center shadow-sm">
                 <p className="text-sm text-zinc-600">
-                  You haven&apos;t enrolled in any courses yet. Explore the catalog and
-                  start learning.
+                  You don&apos;t have an active course plan yet. Browse the catalog and
+                  buy via WhatsApp to get started.
                 </p>
                 <Button asChild variant="outline" className="mt-4 rounded-full">
                   <Link href="/courses">View all courses</Link>
