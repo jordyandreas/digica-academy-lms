@@ -2,8 +2,7 @@
 
 import Image from "next/image";
 import { useState } from "react";
-import { Bookmark, Share2 } from "lucide-react";
-import type { Course, Lesson, Module } from "@/lib/types";
+import type { Course, CourseInstructor, Lesson, Module } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { LessonContent } from "@/components/lesson/LessonContent";
@@ -19,13 +18,34 @@ const TABS = [
 
 type TabId = (typeof TABS)[number]["id"];
 
-const FALLBACK_INSTRUCTOR: NonNullable<Course["instructor"]> = {
+const FALLBACK_INSTRUCTOR: CourseInstructor = {
   name: "Stephanie",
   credentials: "Lead Data Scientist @JULO | Ex. GOJEK, UNILEVER.",
 };
 
 const DEFAULT_AVATAR = "/images/character/avatar.png";
 const OVERVIEW_COLLAPSE_AT = 480;
+
+function resolveLessonInstructor(
+  lesson: Lesson,
+  course: Course,
+): CourseInstructor {
+  if (lesson.instructor?.name) return lesson.instructor;
+
+  const fromCourseCatalog = course.instructors?.[0];
+  if (fromCourseCatalog) {
+    const role = fromCourseCatalog.role?.trim() ?? "";
+    const company = fromCourseCatalog.company?.trim() ?? "";
+    return {
+      name: fromCourseCatalog.name,
+      credentials:
+        role && company ? `${role} @${company}` : role || company || "",
+      avatarUrl: fromCourseCatalog.image,
+    };
+  }
+
+  return course.instructor ?? FALLBACK_INSTRUCTOR;
+}
 
 interface LessonTabbedPanelProps {
   course: Course;
@@ -45,59 +65,28 @@ export function LessonTabbedPanel({
   const [activeTab, setActiveTab] = useState<TabId>("overview");
   const [overviewExpanded, setOverviewExpanded] = useState(false);
 
-  const instructor = course.instructor ?? FALLBACK_INSTRUCTOR;
+  const instructor = resolveLessonInstructor(lesson, course);
   const avatarSrc = instructor.avatarUrl ?? DEFAULT_AVATAR;
 
   const lessonContentLong = lesson.content.trim().length > OVERVIEW_COLLAPSE_AT;
 
   return (
     <div className="overflow-hidden rounded-xl border border-zinc-200/80 bg-white/95 shadow-[0_2px_24px_-4px_rgba(0,0,0,0.06)] backdrop-blur-sm">
-      <div className="flex items-start justify-between gap-4 border-b border-zinc-200/80 bg-linear-to-r from-primary/5 via-transparent to-tertiary/5 px-5 py-5 sm:px-6">
-        <div className="flex min-w-0 gap-3 sm:gap-4">
-          <div className="relative h-11 w-11 shrink-0 overflow-hidden rounded-full border border-zinc-200/80 bg-zinc-100">
-            <Image
-              src={avatarSrc}
-              alt=""
-              width={44}
-              height={44}
-              className="h-full w-full object-cover"
-            />
-          </div>
-          <div className="min-w-0">
-            <p className="font-semibold text-zinc-900">{instructor.name}</p>
-            <p className="mt-0.5 text-sm leading-snug text-zinc-500">
-              {instructor.credentials}
-            </p>
-          </div>
+      <div className="flex items-start gap-3 border-b border-zinc-200/80 bg-linear-to-r from-primary/5 via-transparent to-tertiary/5 px-5 py-5 sm:gap-4 sm:px-6">
+        <div className="relative h-11 w-11 shrink-0 overflow-hidden rounded-full border border-zinc-200/80 bg-zinc-100">
+          <Image
+            src={avatarSrc}
+            alt=""
+            width={44}
+            height={44}
+            className="h-full w-full object-cover"
+          />
         </div>
-        <div className="flex shrink-0 gap-0.5">
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            className="h-9 w-9 text-zinc-500 hover:text-zinc-800"
-            aria-label="Share"
-            onClick={() => {
-              if (typeof navigator !== "undefined" && navigator.share) {
-                void navigator.share({
-                  title: course.title,
-                  text: lesson.title,
-                  url: window.location.href,
-                });
-              }
-            }}
-          >
-            <Share2 className="h-4 w-4" />
-          </Button>
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            className="h-9 w-9 text-zinc-500 hover:text-zinc-800"
-            aria-label="Bookmark"
-          >
-            <Bookmark className="h-4 w-4" />
-          </Button>
+        <div className="min-w-0">
+          <p className="font-semibold text-zinc-900">{instructor.name}</p>
+          <p className="mt-0.5 text-sm leading-snug text-zinc-500">
+            {instructor.credentials}
+          </p>
         </div>
       </div>
 

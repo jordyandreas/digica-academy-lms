@@ -1,42 +1,15 @@
 "use client";
 
-import Image from "next/image";
 import { motion, useReducedMotion } from "framer-motion";
-import { cn } from "@/lib/utils";
+import { InstructorPortrait } from "@/components/instructors/InstructorPortrait";
+import {
+  INSTRUCTORS,
+  LANDING_LEAD_INSTRUCTOR_ID,
+  LANDING_TEAM_INSTRUCTOR_IDS,
+} from "@/features/instructors/data/instructors";
 
-const leadInstructor = {
-  name: "Stephanie",
-  role: "Data Science Lead",
-  company: "JULO | Ex. GOJEK & UNILEVER",
-  image: "/images/instructors/stephanie.jpg",
-} as const;
-
-const instructors = [
-  {
-    name: "Darren",
-    role: "Data Scientist",
-    company: "DANA",
-    image: "/images/instructors/darren-portrait.jpg",
-  },
-  {
-    name: "Sherin Widya Sari",
-    role: "Senior Data Scientist",
-    company: "Gojek",
-    image: "/images/instructors/sherin-widya-sari.jpg",
-  },
-  {
-    name: "Katia Evelyn Husen",
-    role: "Data Scientist (Analytics)",
-    company: "Grab",
-    image: "/images/instructors/katia-evelyn-husen.jpg",
-  },
-  {
-    name: "Liliek Darmawan",
-    role: "Product Data Specialist",
-    company: "Traveloka",
-    image: "/images/instructors/liliek-darmawan.jpg",
-  },
-] as const;
+const leadInstructor = INSTRUCTORS[LANDING_LEAD_INSTRUCTOR_ID];
+const instructors = LANDING_TEAM_INSTRUCTOR_IDS.map((id) => INSTRUCTORS[id]);
 
 const leadVariants = {
   hidden: { opacity: 0, y: 18 },
@@ -135,8 +108,12 @@ export default function Instructor() {
             <span className="mt-2 inline-flex items-center rounded-full bg-primary/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-primary">
               Lead Instructor
             </span>
-            <p className="mt-2 text-sm font-medium text-primary md:text-base">{leadInstructor.role}</p>
-            <p className="mt-0.5 text-sm font-medium text-zinc-600">{leadInstructor.company}</p>
+            <p className="mt-2 text-sm font-medium text-primary md:text-base">
+              {leadInstructor.role}
+            </p>
+            <p className="mt-0.5 text-sm font-medium text-zinc-600">
+              {leadInstructor.company}
+            </p>
           </motion.div>
 
           <motion.ul
@@ -148,75 +125,29 @@ export default function Instructor() {
           >
             {instructors.map((instructor) => (
               <motion.li
-                key={instructor.name}
+                key={instructor.id}
                 className="group flex cursor-default flex-col items-center text-center"
                 variants={cardVariants}
               >
-                <InstructorPortrait name={instructor.name} image={instructor.image} size="team" />
+                <InstructorPortrait
+                  name={instructor.name}
+                  image={instructor.image}
+                  size="team"
+                />
                 <p className="mt-4 font-display text-sm font-semibold tracking-tight text-zinc-900 md:text-base">
                   {instructor.name}
                 </p>
-                <p className="mt-1 text-xs font-medium text-primary md:text-sm">{instructor.role}</p>
-                <p className="mt-0.5 text-xs font-medium text-zinc-600">{instructor.company}</p>
+                <p className="mt-1 text-xs font-medium text-primary md:text-sm">
+                  {instructor.role}
+                </p>
+                <p className="mt-0.5 text-xs font-medium text-zinc-600">
+                  {instructor.company}
+                </p>
               </motion.li>
             ))}
           </motion.ul>
         </div>
       </div>
     </section>
-  );
-}
-
-const portraitSizes = {
-  team: {
-    frame: "h-28 w-28 sm:h-32 sm:w-32 md:h-36 md:w-36",
-    sizes: "(max-width: 640px) 112px, (max-width: 768px) 128px, 144px",
-  },
-  lead: {
-    frame: "h-44 w-44 md:h-52 md:w-52",
-    sizes: "(max-width: 768px) 176px, 208px",
-  },
-} as const;
-
-function InstructorPortrait({
-  name,
-  image,
-  size = "team",
-}: {
-  name: string;
-  image: string;
-  size?: keyof typeof portraitSizes;
-}) {
-  const reduceMotion = useReducedMotion();
-  const portrait = portraitSizes[size];
-
-  return (
-    <motion.div
-      className="relative"
-      whileHover={
-        reduceMotion
-          ? undefined
-          : {
-              y: -6,
-              scale: 1.04,
-            }
-      }
-      transition={{ type: "spring", stiffness: 420, damping: 28 }}
-    >
-      <div className="absolute -inset-3 rounded-full bg-gradient-to-br from-primary/20 via-secondary/25 to-tertiary/20 opacity-0 blur-md transition-opacity duration-300 group-hover:opacity-100" />
-      <div className="relative rounded-full bg-gradient-to-br from-primary via-secondary to-tertiary p-[3px] shadow-sm shadow-primary/15 transition-[box-shadow] duration-300 group-hover:shadow-lg group-hover:shadow-primary/25">
-        <div className="overflow-hidden rounded-full bg-white p-[3px]">
-          <div className={cn("relative overflow-hidden rounded-full", portrait.frame)}>
-            <Image
-              src={image}
-              alt={name}
-              fill
-              sizes={portrait.sizes}
-              className="object-cover"
-            />
-          </div>
-        </div>
-      </div>
-    </motion.div>
   );
 }

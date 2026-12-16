@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { Menu } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { HashLink } from "@/components/layout/HashLink";
 import {
   Dialog,
   DialogClose,
@@ -13,48 +12,16 @@ import {
 } from "@/components/ui/dialog";
 import { HeaderAuth } from "@/components/auth/HeaderAuth";
 import { DigicaLogo } from "@/components/brand/DigicaLogo";
+import {
+  DesktopGuestNav,
+  MobileGuestNavLinks,
+} from "@/components/home/GuestHeaderNav";
 import { GuestLandingMain } from "@/components/home/GuestLandingMain";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import type { PublicProgramsResult } from "@/features/programs/types";
 import type { Course } from "@/lib/types";
 import type { ArticleCardModel } from "@/features/articles/data/articles";
-import { ARTICLES_ENABLED, COURSES_ENABLED } from "@/constants/features";
 import { cn } from "@/lib/utils";
-
-function MobileNavLinks({ onNavigate }: { onNavigate: () => void }) {
-  const linkClass =
-    "header-nav-link min-h-12 w-full justify-start rounded-xl px-3 text-base";
-
-  return (
-    <nav className="flex flex-col gap-1 py-2" aria-label="Main">
-      <HashLink href="#programs" className={linkClass} onClick={onNavigate}>
-        Programs
-      </HashLink>
-      {COURSES_ENABLED ? (
-        <HashLink href="#courses" className={linkClass} onClick={onNavigate}>
-          Courses
-        </HashLink>
-      ) : null}
-      <HashLink href="#how-it-works" className={linkClass} onClick={onNavigate}>
-        How it works
-      </HashLink>
-      <HashLink href="#curriculum" className={linkClass} onClick={onNavigate}>
-        Curriculum
-      </HashLink>
-      <HashLink href="#instructor" className={linkClass} onClick={onNavigate}>
-        Instructors
-      </HashLink>
-      <HashLink href="#testimonials" className={linkClass} onClick={onNavigate}>
-        Alumni
-      </HashLink>
-      {ARTICLES_ENABLED ? (
-        <HashLink href="#articles" className={linkClass} onClick={onNavigate}>
-          Articles
-        </HashLink>
-      ) : null}
-    </nav>
-  );
-}
 
 type HomeClientProps = {
   programsResult: PublicProgramsResult;
@@ -92,36 +59,7 @@ export function HomeClient({ programsResult, courses, articles }: HomeClientProp
             </Button>
           </div>
 
-          <nav
-            className="hidden flex-1 items-center justify-center gap-1 text-sm lg:flex xl:gap-2"
-            aria-label="Main"
-          >
-            <HashLink href="#programs" className="header-nav-link">
-              Programs
-            </HashLink>
-            {COURSES_ENABLED ? (
-              <HashLink href="#courses" className="header-nav-link">
-                Courses
-              </HashLink>
-            ) : null}
-            <HashLink href="#how-it-works" className="header-nav-link">
-              How it works
-            </HashLink>
-            <HashLink href="#curriculum" className="header-nav-link">
-              Curriculum
-            </HashLink>
-            <HashLink href="#instructor" className="header-nav-link">
-              Instructors
-            </HashLink>
-            <HashLink href="#testimonials" className="header-nav-link">
-              Alumni
-            </HashLink>
-            {ARTICLES_ENABLED ? (
-              <HashLink href="#articles" className="header-nav-link">
-                Articles
-              </HashLink>
-            ) : null}
-          </nav>
+          <DesktopGuestNav />
 
           <div className="flex shrink-0 items-center sm:gap-3">
             <HeaderAuth className="shrink-0" />
@@ -145,7 +83,7 @@ export function HomeClient({ programsResult, courses, articles }: HomeClientProp
             </DialogTitle>
           </DialogHeader>
           <div className="flex-1 overflow-y-auto px-3 pb-[max(1rem,env(safe-area-inset-bottom))] pt-2">
-            <MobileNavLinks onNavigate={() => setMobileNavOpen(false)} />
+            <MobileGuestNavLinks onNavigate={() => setMobileNavOpen(false)} />
           </div>
           <div className="border-t border-zinc-200 p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
             <DialogClose asChild>

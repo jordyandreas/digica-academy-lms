@@ -21,6 +21,7 @@ import {
 } from "@/features/auth/auth-form-schema";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import { LEGAL_PATHS } from "@/features/legal/constants";
+import { buildPasswordResetWhatsAppUrl } from "@/utils/admin-whatsapp";
 
 export type AuthMode = AuthFormMode;
 
@@ -42,7 +43,7 @@ export function AuthModal({
   initialError = null,
   initialInfo = null,
 }: AuthModalProps) {
-  const { signIn, signUp, resetPassword } = useAuth();
+  const { signIn, signUp } = useAuth();
   const [mode, setMode] = useState<AuthMode>(defaultMode);
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
@@ -88,13 +89,18 @@ export function AuthModal({
     resetMessages();
 
     if (isForgot) {
-      const result = await resetPassword(trimmedEmail);
-      if (result.error) {
-        setError(result.error);
+      const whatsappUrl = buildPasswordResetWhatsAppUrl({
+        email: trimmedEmail,
+      });
+      if (!whatsappUrl) {
+        setError(
+          "WhatsApp admin is not configured yet. Please contact Digica Academy support directly.",
+        );
         return;
       }
+      window.open(whatsappUrl, "_blank", "noopener,noreferrer");
       setInfo(
-        "If an account exists for this email, we sent a reset link. Open it to choose a new password.",
+        "We opened WhatsApp with a message for Digica admin. Send it so they can help reset your password.",
       );
       return;
     }
@@ -137,12 +143,12 @@ export function AuthModal({
       ? "Create your account"
       : "Log in";
   const description = isForgot
-    ? "Enter the email on your account. We will send a reset link if it is registered."
+    ? "Enter the email on your account. We will open WhatsApp so Digica admin can help reset your password."
     : isRegister
       ? "Register to join workshops and bootcamps."
       : "Welcome back. Log in to continue.";
   const submitLabel = isForgot
-    ? "Send reset link"
+    ? "Chat admin on WhatsApp"
     : isRegister
       ? "Create account"
       : "Log in";

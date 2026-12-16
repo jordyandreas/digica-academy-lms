@@ -1,4 +1,23 @@
-import type { Course, Lesson, Module } from "@/lib/types";
+import type {
+  Course,
+  CourseInstructor,
+  CourseInstructorCard,
+  Lesson,
+  Module,
+} from "@/lib/types";
+
+export type LmsInstructorJoinRow = {
+  id: string;
+  name: string;
+  role: string | null;
+  company: string | null;
+  image_url: string | null;
+};
+
+export type LmsCourseInstructorJoinRow = {
+  sort_order: number | null;
+  lms_instructors?: LmsInstructorJoinRow | LmsInstructorJoinRow[] | null;
+};
 
 export type LmsCourseRow = {
   id: string;
@@ -16,6 +35,8 @@ export type LmsCourseRow = {
   instructor_credentials: string | null;
   instructor_avatar_url: string | null;
   outcomes: unknown;
+  included_benefits?: unknown;
+  lms_course_instructors?: LmsCourseInstructorJoinRow[] | null;
   lms_modules?: LmsModuleRow[] | null;
 };
 
@@ -34,6 +55,8 @@ export type LmsLessonRow = {
   duration_minutes: number | null;
   cover_image_url: string | null;
   sort_order: number | null;
+  instructor_id?: string | null;
+  lms_instructors?: LmsInstructorJoinRow | LmsInstructorJoinRow[] | null;
 };
 
 function asLevel(value: string | null): Course["level"] {
@@ -46,6 +69,54 @@ function asOutcomes(value: unknown): string[] {
   return value.filter((item): item is string => typeof item === "string");
 }
 
+function mapCourseInstructors(
+  rows: LmsCourseInstructorJoinRow[] | null | undefined,
+): CourseInstructorCard[] {
+  if (!rows?.length) return [];
+
+  return [...rows]
+    .sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0))
+    .flatMap((row) => {
+      const raw = row.lms_instructors;
+      const instructor = Array.isArray(raw) ? raw[0] : raw;
+      if (!instructor?.id || !instructor.name) return [];
+      return [
+        {
+          id: instructor.id,
+          name: instructor.name,
+          role: instructor.role?.trim() || "",
+          company: instructor.company?.trim() || "",
+          image: instructor.image_url?.trim() || "/images/character/avatar.png",
+        },
+      ];
+    });
+}
+
+function formatInstructorCredentials(
+  role: string | null | undefined,
+  company: string | null | undefined,
+): string {
+  const trimmedRole = role?.trim() ?? "";
+  const trimmedCompany = company?.trim() ?? "";
+  if (trimmedRole && trimmedCompany) return `${trimmedRole} @${trimmedCompany}`;
+  return trimmedRole || trimmedCompany;
+}
+
+function mapJoinedInstructor(
+  raw: LmsInstructorJoinRow | LmsInstructorJoinRow[] | null | undefined,
+): CourseInstructor | undefined {
+  const instructor = Array.isArray(raw) ? raw[0] : raw;
+  if (!instructor?.id || !instructor.name) return undefined;
+  return {
+    name: instructor.name,
+    credentials: formatInstructorCredentials(
+      instructor.role,
+      instructor.company,
+    ),
+    avatarUrl: instructor.image_url?.trim() || undefined,
+  };
+}
+
 function mapLesson(row: LmsLessonRow): Lesson {
   return {
     id: row.id,
@@ -55,6 +126,7 @@ function mapLesson(row: LmsLessonRow): Lesson {
     content: row.excerpt ?? "",
     duration: row.duration_minutes ?? 0,
     coverImage: row.cover_image_url ?? undefined,
+    instructor: mapJoinedInstructor(row.lms_instructors),
   };
 }
 
@@ -89,6 +161,8 @@ export function mapCourse(row: LmsCourseRow): Course {
     level: asLevel(row.level),
     modules,
     outcomes: asOutcomes(row.outcomes),
+    includedBenefits: asOutcomes(row.included_benefits),
+    instructors: mapCourseInstructors(row.lms_course_instructors),
     instructor:
       row.instructor_name && row.instructor_credentials
         ? {

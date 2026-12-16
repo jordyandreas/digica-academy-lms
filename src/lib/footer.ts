@@ -1,9 +1,10 @@
+import { COURSES_ENABLED } from "@/constants/features";
 import { LEGAL_PATHS } from "@/features/legal/constants";
 
 export const FOOTER_BRAND = {
   name: "Digica Academy",
   tagline:
-    "Live online bootcamps and workshops to help you build practical data skills, real projects, and career-ready confidence.",
+    "Live programs and self-paced courses to help you build practical data skills, real projects, and career-ready confidence.",
 } as const;
 
 export const FOOTER_SOCIAL_LINKS = [
@@ -35,6 +36,9 @@ export type FooterCompanyLink = { label: string; href: string };
 export const FOOTER_COMPANY_LINKS: readonly FooterCompanyLink[] = [
   { label: "Home", href: "/" },
   { label: "Programs", href: "/programs" },
+  ...(COURSES_ENABLED
+    ? [{ label: "Courses", href: "/courses" } satisfies FooterCompanyLink]
+    : []),
   { label: "How it works", href: "/#how-it-works" },
   { label: "Curriculum", href: "/#curriculum" },
   { label: "Instructors", href: "/#instructor" },
@@ -50,6 +54,9 @@ export const FOOTER_COMPANY_LINKS: readonly FooterCompanyLink[] = [
 export const FOOTER_COMPANY_LINKS_LOGGED_IN: readonly FooterCompanyLink[] = [
   { label: "Home", href: "/" },
   { label: "Programs", href: "/programs" },
+  ...(COURSES_ENABLED
+    ? [{ label: "Courses", href: "/courses" } satisfies FooterCompanyLink]
+    : []),
   { label: "Articles", href: "/articles" },
 ];
 

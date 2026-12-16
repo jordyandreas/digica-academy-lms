@@ -65,12 +65,23 @@ export function buildPaymentWhatsAppUrl(input: {
   return buildWhatsAppUrl(text);
 }
 
+/** Soft inquiry template — learner fills name + question in WhatsApp. */
+export function buildSimpleInquiryWhatsAppUrl(): string | null {
+  return buildWhatsAppUrl(
+    [
+      "Halo Admin Digica,",
+      "Saya [nama kamu] ingin bertanya [pertanyaan kamu].",
+      "",
+      "Terima Kasih.",
+    ].join("\n"),
+  );
+}
+
 export function buildInquiryWhatsAppUrl(input: {
   programName: string;
 }): string | null {
-  return buildWhatsAppUrl(
-    `Halo Admin Digica, Saya ingin bertanya mengenai ${input.programName}`,
-  );
+  void input;
+  return buildSimpleInquiryWhatsAppUrl();
 }
 
 export function buildLegalInquiryWhatsAppUrl(): string | null {
@@ -86,13 +97,30 @@ export function buildLegalInquiryWhatsAppUrl(): string | null {
 }
 
 export function buildGeneralWhatsAppUrl(): string | null {
-  return buildWhatsAppUrl("Halo Admin Digica, saya ingin bertanya.");
+  return buildSimpleInquiryWhatsAppUrl();
+}
+
+/** Password reset via admin WhatsApp (SMTP not configured). */
+export function buildPasswordResetWhatsAppUrl(input?: {
+  email?: string | null;
+}): string | null {
+  const email = input?.email?.trim() || null;
+  const text = [
+    "Halo Admin Digica,",
+    "Saya ingin reset password akun LMS Digica Academy.",
+    ...(email ? [`Email akun: ${email}`] : []),
+    "",
+    "Mohon bantuannya.",
+    "",
+    "Terima kasih.",
+  ].join("\n");
+
+  return buildWhatsAppUrl(text);
 }
 
 /** Learner asks to buy a recorded course plan (1 plan = 1 course). Admin grants entitlement after payment. */
 export function buildCoursePurchaseWhatsAppUrl(input: {
   courseTitle: string;
-  courseSlug: string;
   participantName?: string | null;
   email?: string | null;
   priceLabel?: string | null;
@@ -106,8 +134,7 @@ export function buildCoursePurchaseWhatsAppUrl(input: {
   const text = [
     "Halo Admin Digica,",
     `Saya mau beli plan course: ${input.courseTitle}.`,
-    `Slug: ${input.courseSlug}`,
-    ...(price ? [`Harga (label): ${price}`] : []),
+    ...(price ? [`Harga: ${price}`] : []),
     ...(name ? [`Nama: ${name}`] : []),
     ...(email ? [`Email akun: ${email}`] : []),
     ...(custom ? ["", custom] : []),
@@ -118,6 +145,63 @@ export function buildCoursePurchaseWhatsAppUrl(input: {
   ].join("\n");
 
   return buildWhatsAppUrl(text);
+}
+
+/** Floating help FAB on the live programs / bootcamp catalog. */
+export function buildProgramsCatalogHelpWhatsAppUrl(): string | null {
+  return buildSimpleInquiryWhatsAppUrl();
+}
+
+/** Floating help FAB on the courses catalog page. */
+export function buildCoursesCatalogHelpWhatsAppUrl(): string | null {
+  return buildSimpleInquiryWhatsAppUrl();
+}
+
+/** Floating help FAB on a course detail / practice page. */
+export function buildCourseHelpWhatsAppUrl(input: {
+  courseTitle: string;
+  courseSlug: string;
+}): string | null {
+  const title = input.courseTitle.trim() || input.courseSlug.trim();
+  return buildWhatsAppUrl(
+    [
+      `Halo Admin Digica, Saya [nama kamu] ingin bertanya mengenai course: ${title}. [pertanyaan kamu], Mohon bantuannya.`,
+      "",
+      "Terima kasih.",
+    ].join("\n"),
+  );
+}
+
+/** Entitled learner: video missing or playback URL broken. */
+export function buildLessonVideoIssueWhatsAppUrl(input: {
+  courseTitle: string;
+  courseSlug: string;
+  lessonTitle: string;
+  lessonSlug: string;
+  moduleTitle?: string | null;
+}): string | null {
+  const courseTitle = input.courseTitle.trim() || input.courseSlug;
+  const courseSlug = input.courseSlug.trim();
+  const lessonTitle = input.lessonTitle.trim() || input.lessonSlug;
+  const lessonSlug = input.lessonSlug.trim();
+  const moduleTitle = input.moduleTitle?.trim() || null;
+
+  return buildWhatsAppUrl(
+    [
+      "Hi Digica,",
+      "I have access to this course, but this lesson’s video is missing or the link isn’t working.",
+      `Course: ${courseTitle}`,
+      ...(moduleTitle ? [`Module: ${moduleTitle}`] : []),
+      `Lesson: ${lessonTitle}`,
+      ...(courseSlug && lessonSlug
+        ? [`Page: /courses/${courseSlug}/lesson/${lessonSlug}`]
+        : []),
+      "",
+      "Could you please check it?",
+      "",
+      "Thanks!",
+    ].join("\n"),
+  );
 }
 
 export function buildCheckInLinkHelpWhatsAppUrl(input?: {

@@ -26,7 +26,7 @@ export default function CoursesSection({
   courses,
   sectionId = "courses",
   heading = "Explore our courses",
-  description = "Hand-picked programs to help you level up your design and tech career, guided by practitioners who build in production every day.",
+  description = "Self-paced video courses — learn SQL, Python, and data science anytime.",
   showTagline = true,
   excludeSlugs,
 }: CoursesSectionProps) {
@@ -38,10 +38,15 @@ export default function CoursesSection({
     return featured.length > 0 ? featured : courses.slice(0, 3);
   })();
   const excluded = new Set(excludeSlugs ?? []);
+  const catalogCourses =
+    excludeSlugs === undefined
+      ? courses
+      : courses.filter((c) => !excluded.has(c.slug));
   const visibleCourses =
     excludeSlugs === undefined
       ? featuredCourses
       : featuredCourses.filter((c) => !excluded.has(c.slug));
+  const showSeeAll = catalogCourses.length > 3;
 
   if (visibleCourses.length === 0) {
     return null;
@@ -74,20 +79,20 @@ export default function CoursesSection({
   return (
     <section id={sectionId} className="px-6 py-16 md:py-20">
       <div className="mx-auto max-w-6xl space-y-8">
-        <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
-          <div className="space-y-2">
+        <div className="space-y-2">
+          <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
             <h2 className="font-display text-xl font-semibold tracking-tight text-zinc-900 md:text-2xl">
               {heading}
             </h2>
-            <p className="max-w-xl text-sm text-zinc-600 md:text-[0.95rem]">
-              {description}
-            </p>
+            {showTagline ? (
+              <p className="shrink-0 pb-0.5 text-xs text-zinc-500">
+                Self-paced · On-demand
+              </p>
+            ) : null}
           </div>
-          {showTagline ? (
-            <p className="text-xs text-zinc-500">
-              Cohort-based · Small groups · Hands-on projects
-            </p>
-          ) : null}
+          <p className="max-w-lg text-sm text-zinc-600 md:text-[0.95rem]">
+            {description}
+          </p>
         </div>
 
         <motion.div
@@ -110,11 +115,13 @@ export default function CoursesSection({
           })}
         </motion.div>
 
-        <div className="flex justify-center pt-4">
-          <Button asChild size="lg" variant="outline" className="rounded-full px-8">
-            <Link href="/courses">See all courses</Link>
-          </Button>
-        </div>
+        {showSeeAll ? (
+          <div className="flex justify-center pt-4">
+            <Button asChild size="lg" variant="outline" className="rounded-full px-8">
+              <Link href="/courses">See all courses</Link>
+            </Button>
+          </div>
+        ) : null}
       </div>
     </section>
   );

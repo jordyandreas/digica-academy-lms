@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { useCourseAccess } from "@/features/courses/hooks/useCourseAccess";
 import { useLessonProgress } from "@/features/progress/hooks/useLessonProgress";
 import type { Course, Lesson, Module } from "@/lib/types";
+import { buildLessonVideoIssueWhatsAppUrl } from "@/utils/admin-whatsapp";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ChevronLeft, ListCollapse, Lock, VideoOff } from "lucide-react";
 import Link from "next/link";
@@ -102,6 +103,17 @@ export function LessonPlayer({
     ? { duration: 0 }
     : { duration: 0.25, ease: "easeOut" as const };
 
+  const videoMissing = canPlay && !lesson.videoUrl;
+  const videoIssueWhatsAppUrl = videoMissing
+    ? buildLessonVideoIssueWhatsAppUrl({
+        courseTitle: course.title,
+        courseSlug: course.slug,
+        lessonTitle: lesson.title,
+        lessonSlug: lesson.slug,
+        moduleTitle: module.title,
+      })
+    : null;
+
   return (
     <div className="flex h-screen min-h-0 flex-col overflow-hidden">
       <div className="shrink-0 md:hidden">
@@ -180,18 +192,24 @@ export function LessonPlayer({
                           aria-hidden
                         />
                         <p className="text-sm font-medium text-zinc-800">
-                          Video not available yet
+                          Video isn’t available
                         </p>
                         <p className="max-w-sm text-sm text-zinc-600">
-                          You have access to this course. Digica still needs to
-                          attach the YouTube Unlisted recording for this lesson
-                          in the admin dashboard.
+                          This lesson’s video is missing or the link isn’t
+                          working. Message Digica on WhatsApp and we’ll sort it
+                          out.
                         </p>
-                        <Button asChild variant="outline" size="sm">
-                          <Link href={`/courses/${course.slug}`}>
-                            Back to course
-                          </Link>
-                        </Button>
+                        {videoIssueWhatsAppUrl ? (
+                          <Button asChild size="sm">
+                            <a
+                              href={videoIssueWhatsAppUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                            >
+                              Message on WhatsApp
+                            </a>
+                          </Button>
+                        ) : null}
                       </div>
                     ) : (
                       <div className="flex aspect-video w-full flex-col items-center justify-center gap-3 rounded-lg border border-zinc-200 bg-zinc-100 px-6 text-center">
@@ -206,7 +224,6 @@ export function LessonPlayer({
                         </p>
                         <CoursePurchaseButton
                           courseTitle={course.title}
-                          courseSlug={course.slug}
                           priceLabel={course.priceLabel}
                           tone="default"
                           size="sm"

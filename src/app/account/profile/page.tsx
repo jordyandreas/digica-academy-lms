@@ -4,7 +4,9 @@ import { ChevronLeft } from "lucide-react";
 import { HeaderAuth } from "@/components/auth/HeaderAuth";
 import { EditProfileForm } from "@/components/profile/EditProfileForm";
 import { Button } from "@/components/ui/button";
+import { ensureStudentProfile } from "@/features/auth/ensureStudentProfile";
 import { getStudentProfile } from "@/features/profile/getStudentProfile";
+import { resolveFullName } from "@/features/profile/resolveFullName";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { toE164PhoneForInput } from "@/utils/phone";
@@ -23,11 +25,10 @@ export default async function AccountProfilePage() {
     redirect("/");
   }
 
+  // Backfill profiles.full_name from auth metadata when the trigger left it empty.
+  await ensureStudentProfile(supabase, user);
   const profile = await getStudentProfile(supabase, user.id);
-  const metadataName =
-    typeof user.user_metadata?.full_name === "string"
-      ? user.user_metadata.full_name.trim()
-      : "";
+  const fullName = resolveFullName(user, profile);
 
   return (
     <div className="min-h-screen">
@@ -52,9 +53,10 @@ export default async function AccountProfilePage() {
           </p>
         </div>
         <EditProfileForm
+          key={`${user.id}:${fullName}`}
           email={user.email ?? ""}
           defaultValues={{
-            full_name: profile?.full_name?.trim() || metadataName,
+            full_name: fullName,
             phone: toE164PhoneForInput(profile?.phone ?? "") ?? "",
             occupation: profile?.occupation ?? "",
             organization: profile?.organization ?? "",

@@ -7,6 +7,8 @@ export interface Lesson {
   duration: number;
   /** Optional cover for lesson cards (falls back to academy placeholder). */
   coverImage?: string;
+  /** Per-lesson instructor when set in admin. */
+  instructor?: CourseInstructor;
 }
 
 export interface Module {
@@ -21,6 +23,15 @@ export interface CourseInstructor {
   credentials: string;
   /** Optional portrait; defaults to academy avatar in the UI. */
   avatarUrl?: string;
+}
+
+/** Catalog instructor card on the course overview. */
+export interface CourseInstructorCard {
+  id: string;
+  name: string;
+  role: string;
+  company: string;
+  image: string;
 }
 
 export interface Course {
@@ -46,6 +57,36 @@ export interface Course {
   modules: Module[];
   /** Short bullets for the course overview banner. */
   outcomes?: string[];
-  /** Shown under the hero portrait on the course page. */
+  /** Plan benefits near the buy CTA (e.g. lifetime access). */
+  includedBenefits?: string[];
+  /** Instructors teaching this course (ordered). */
+  instructors?: CourseInstructorCard[];
+  /** Legacy single-instructor fields from lms_courses (optional). */
   instructor?: CourseInstructor;
+}
+
+export type PracticeAssignmentDifficulty = "intermediate" | "advanced";
+
+export interface PracticeAssignmentTask {
+  id: string;
+  title: string;
+  difficulty: PracticeAssignmentDifficulty;
+  context: string;
+  question: string;
+  whyItMatters: string;
+  hint: string;
+}
+
+/** Self-paced practice assignment (e.g. TheLook Reboot). Not graded. */
+export interface PracticeAssignment {
+  id: string;
+  courseId: string;
+  title: string;
+  background: string;
+  mission: string;
+  tablesNote: string;
+  deliverables: string;
+  setupGuideTitle: string;
+  setupGuideUrl: string;
+  tasks: PracticeAssignmentTask[];
 }

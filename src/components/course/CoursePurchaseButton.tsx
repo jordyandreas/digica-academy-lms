@@ -11,7 +11,6 @@ import { cn } from "@/lib/utils";
 
 type CoursePurchaseButtonProps = {
   courseTitle: string;
-  courseSlug: string;
   priceLabel?: string | null;
   customOfferMessage?: string | null;
   className?: string;
@@ -22,7 +21,6 @@ type CoursePurchaseButtonProps = {
 
 export function CoursePurchaseButton({
   courseTitle,
-  courseSlug,
   priceLabel,
   customOfferMessage,
   className,
@@ -45,7 +43,6 @@ export function CoursePurchaseButton({
 
     const url = buildCoursePurchaseWhatsAppUrl({
       courseTitle,
-      courseSlug,
       participantName: displayName,
       email,
       priceLabel,
@@ -65,7 +62,6 @@ export function CoursePurchaseButton({
   }, [
     isLoggedIn,
     courseTitle,
-    courseSlug,
     displayName,
     email,
     priceLabel,

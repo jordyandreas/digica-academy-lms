@@ -5,6 +5,8 @@ import { getPublicPrograms } from "@/features/programs/getPublicPrograms";
 import { Button } from "@/components/ui/button";
 import { HeaderAuth } from "@/components/auth/HeaderAuth";
 import ProgramsSection from "@/components/landing/ProgramsSection";
+import { RegistrationWhatsAppFab } from "@/components/program/RegistrationWhatsAppFab";
+import { buildProgramsCatalogHelpWhatsAppUrl } from "@/utils/admin-whatsapp";
 
 export const dynamic = "force-dynamic";
 
@@ -16,6 +18,7 @@ export const metadata: Metadata = {
 
 export default async function ProgramsPage() {
   const programsResult = await getPublicPrograms();
+  const helpWhatsAppUrl = buildProgramsCatalogHelpWhatsAppUrl();
 
   return (
     <>
@@ -30,9 +33,10 @@ export default async function ProgramsPage() {
           <HeaderAuth variant="compact" />
         </div>
       </header>
-      <main className="flex-1">
+      <main className="flex-1 pb-24">
         <ProgramsSection result={programsResult} headingAs="h1" />
       </main>
+      <RegistrationWhatsAppFab href={helpWhatsAppUrl} />
     </>
   );
 }

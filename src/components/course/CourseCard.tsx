@@ -1,40 +1,29 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import {
-  PenTool,
-  LayoutTemplate,
-  Rocket,
+  ChevronRight,
+  Presentation,
   Star,
-  ChevronsRight,
 } from "lucide-react";
 import { motion, useReducedMotion } from "framer-motion";
 import type { Course } from "@/lib/types";
 import { Card } from "@/components/ui/card";
 import { useCourse } from "@/features/courses/hooks/useCourse";
+import { useCourseAccess } from "@/features/courses/hooks/useCourseAccess";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import { AuthModal } from "@/components/auth/AuthModal";
 import { PUBLIC_AUTH_ENABLED } from "@/constants/features";
 
-const iconProps = {
-  className: "h-6 w-6",
-  "aria-hidden": true as const,
+const COURSE_IMAGES: Record<string, string> = {
+  "data-analyst-python": "/images/courses/data-analyst-python.jpg",
+  "data-analyst-sql-bigquery": "/images/courses/data-analyst-sql-bigquery.jpg",
+  "data-science-end-to-end": "/images/courses/data-science-end-to-end.jpg",
 };
 
-/** Slug → icon via static JSX so no component type is chosen during render. */
-function CourseCardIcon({ slug }: { slug: string }) {
-  switch (slug) {
-    case "data-analyst-python":
-      return <PenTool {...iconProps} />;
-    case "data-analyst-sql-bigquery":
-      return <LayoutTemplate {...iconProps} />;
-    case "data-science-end-to-end":
-      return <Rocket {...iconProps} />;
-    default:
-      return <Rocket {...iconProps} />;
-  }
-}
+const FALLBACK_COURSE_IMAGE = "/images/courses/data-analyst-python.jpg";
 
 interface CourseCardProps {
   course: Course;
@@ -45,13 +34,118 @@ interface CourseCardProps {
 export function CourseCard({ course, variant = "default" }: CourseCardProps) {
   const reduceMotion = useReducedMotion();
   const { progressPercent } = useCourse(course);
+  const { isPurchased } = useCourseAccess();
   const { isLoggedIn } = useAuth();
   const [authModalOpen, setAuthModalOpen] = useState(false);
-  const isEnrolled = variant === "enrolled";
+  const isEnrolled = variant === "enrolled" || isPurchased(course.slug);
+  const imageSrc = COURSE_IMAGES[course.slug] ?? FALLBACK_COURSE_IMAGE;
   const sessionsLabel =
     typeof course.sessions === "number"
       ? `${course.sessions} Sessions`
-      : course.level;
+      : null;
+
+  const cardInner = (
+    <Card className="flex h-full flex-col overflow-hidden rounded-2xl border border-zinc-200/80 bg-white shadow-sm transition-all duration-200 hover:border-primary/25 hover:shadow-lg">
+      <div className="relative aspect-[2/1] w-full overflow-hidden bg-primary/5 sm:aspect-[16/9]">
+        <Image
+          src={imageSrc}
+          alt=""
+          fill
+          className="object-cover object-center"
+          sizes="(max-width: 768px) 100vw, 33vw"
+        />
+        {sessionsLabel ? (
+          <span className="absolute left-3 top-3 rounded-full border border-white/50 bg-white/55 px-2.5 py-1 text-[11px] font-semibold text-primary shadow-[0_4px_16px_rgba(0,0,0,0.1)] backdrop-blur-md backdrop-saturate-150">
+            {sessionsLabel}
+          </span>
+        ) : null}
+      </div>
+
+      <div className="flex flex-1 flex-col px-5 pb-5 pt-4">
+        <h3 className="line-clamp-2 min-h-[2.6em] text-[0.95rem] font-bold leading-snug tracking-tight text-zinc-900">
+          {course.title}
+        </h3>
+
+        <div className="mt-3 mb-2 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[12px] text-zinc-800">
+          <span className="inline-flex min-w-0 items-center gap-1.5">
+            <Presentation
+              className="h-3.5 w-3.5 shrink-0 text-primary"
+              aria-hidden
+            />
+            <span className="truncate font-medium capitalize">
+              {course.level}
+            </span>
+          </span>
+          {typeof course.rating === "number" ? (
+            <>
+              <span className="text-zinc-400" aria-hidden>
+                ·
+              </span>
+              <span className="inline-flex min-w-0 items-center gap-1.5">
+                <Star
+                  className="h-3.5 w-3.5 shrink-0 fill-amber-400 text-amber-400"
+                  aria-hidden
+                />
+                <span className="truncate font-medium tabular-nums">
+                  {course.rating.toFixed(1)}
+                  {typeof course.reviewCount === "number" ||
+                  typeof course.studentCount === "number"
+                    ? ` (${
+                        typeof course.studentCount === "number"
+                          ? course.studentCount.toLocaleString()
+                          : course.reviewCount
+                      })`
+                    : null}
+                </span>
+              </span>
+            </>
+          ) : null}
+        </div>
+
+        {isEnrolled || progressPercent > 0 ? (
+          <div className="mt-1 space-y-1">
+            <div className="flex justify-between text-[11px] text-zinc-500">
+              <span>Progress</span>
+              <span className="tabular-nums">{progressPercent}%</span>
+            </div>
+            <div className="h-1.5 w-full overflow-hidden rounded-full bg-zinc-100">
+              <div
+                className="h-full rounded-full bg-primary transition-all duration-300"
+                style={{ width: `${progressPercent}%` }}
+              />
+            </div>
+          </div>
+        ) : null}
+
+        <div className="my-4 mt-auto h-px w-full bg-zinc-100" aria-hidden />
+
+        <div
+          className={
+            isEnrolled
+              ? "flex justify-end"
+              : "flex items-center justify-between gap-3"
+          }
+        >
+          {!isEnrolled ? (
+            <div className="flex min-w-0 flex-col leading-tight">
+              {course.priceCompareLabel ? (
+                <span className="text-xs font-medium tabular-nums text-zinc-400 line-through">
+                  {course.priceCompareLabel}
+                </span>
+              ) : null}
+              <span className="text-lg font-bold tabular-nums text-primary">
+                {course.priceLabel ?? "—"}
+              </span>
+            </div>
+          ) : null}
+          <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-primary px-4 py-2.5 text-xs font-semibold text-primary-foreground shadow-sm transition-colors group-hover:bg-primary/90">
+            {isEnrolled ? "Continue" : "Enroll"}
+            <ChevronRight className="h-3.5 w-3.5 opacity-90" aria-hidden />
+          </span>
+        </div>
+      </div>
+    </Card>
+  );
 
   return (
     <motion.div
@@ -63,112 +157,27 @@ export function CourseCard({ course, variant = "default" }: CourseCardProps) {
           : { type: "spring", stiffness: 320, damping: 28 }
       }
     >
-      <Card className="flex h-full flex-col overflow-hidden rounded-xl border border-zinc-200/80 bg-white/90 shadow-sm transition-all duration-200 hover:border-primary/30 hover:shadow-lg">
-        <div className="flex items-stretch gap-3 px-5 pt-5">
-          <div className="flex w-14 shrink-0 items-center justify-center rounded-2xl border border-primary/20 bg-linear-to-br from-white/55 to-primary/12 text-primary shadow-[0_2px_12px_rgba(108,43,141,0.07)] ring-1 ring-inset ring-white/60 backdrop-blur-md backdrop-saturate-150">
-            <CourseCardIcon slug={course.slug} />
-          </div>
-          <div className="min-w-0 flex-1 space-y-2">
-            <h3 className="line-clamp-3 text-[0.95rem] font-bold leading-snug tracking-tight text-zinc-900">
-              {course.title}
-            </h3>
-            <span className="inline-flex w-fit rounded-full bg-primary/8 px-2.5 py-1 text-[11px] font-medium capitalize text-primary">
-              {sessionsLabel}
-            </span>
-          </div>
-        </div>
-
-        <div className="flex flex-1 flex-col px-5 pb-5 pt-4">
-          <p className="line-clamp-2 text-xs leading-relaxed text-zinc-500">
-            {course.description}
-          </p>
-
-          {typeof course.rating === "number" ? (
-            <div className="mt-3 flex min-w-0 items-center gap-1.5">
-              <Star
-                className="h-4 w-4 shrink-0 fill-amber-400 text-amber-400"
-                aria-hidden
-              />
-              <span className="text-sm font-bold tabular-nums text-zinc-900">
-                {course.rating.toFixed(1)}
-              </span>
-              {(typeof course.studentCount === "number" ||
-                typeof course.reviewCount === "number") && (
-                <span className="truncate text-xs text-zinc-500">
-                  (
-                  {typeof course.studentCount === "number"
-                    ? course.studentCount.toLocaleString()
-                    : course.reviewCount}
-                  )
-                </span>
-              )}
-            </div>
-          ) : null}
-
-          {isEnrolled || progressPercent > 0 ? (
-            <div className="mt-3 space-y-1">
-              <div className="flex justify-between text-[11px] text-zinc-500">
-                <span>Progress</span>
-                <span className="tabular-nums">{progressPercent}%</span>
-              </div>
-              <div className="h-1.5 w-full overflow-hidden rounded-full bg-zinc-100">
-                <div
-                  className="h-full rounded-full bg-primary transition-all duration-300"
-                  style={{ width: `${progressPercent}%` }}
-                />
-              </div>
-            </div>
-          ) : null}
-
-          <div className="my-4 h-px w-full bg-zinc-100" aria-hidden />
-
-          <div
-            className={
-              isEnrolled
-                ? "mt-auto flex justify-end pt-0.5"
-                : "mt-auto flex items-end justify-between gap-3 pt-0.5"
-            }
-          >
-            {!isEnrolled ? (
-              <div className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                <span className="text-lg font-bold tabular-nums text-zinc-900">
-                  {course.priceLabel ?? "—"}
-                </span>
-                {course.priceCompareLabel ? (
-                  <span className="text-xs font-medium tabular-nums text-zinc-400 line-through decoration-zinc-300">
-                    {course.priceCompareLabel}
-                  </span>
-                ) : null}
-              </div>
-            ) : null}
-            <Link
-              href={`/courses/${course.slug}`}
-              aria-label={
-                isEnrolled
-                  ? `Continue learning ${course.title}`
-                  : `Enroll in ${course.title}`
-              }
-              className="inline-flex shrink-0 items-center gap-0.5 rounded-full bg-primary px-3 py-2 text-[11px] font-semibold text-primary-foreground shadow-sm ring-1 ring-primary/25 transition-colors hover:bg-primary/90 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
-              onClick={(e) => {
-                if (isEnrolled) return;
-                if (isLoggedIn) return;
-                if (!PUBLIC_AUTH_ENABLED) return;
-                e.preventDefault();
-                setAuthModalOpen(true);
-              }}
-            >
-              <ChevronsRight className="h-3.5 w-3.5 opacity-90" aria-hidden />
-              {isEnrolled ? "Continue learning" : "Enroll now"}
-            </Link>
-          </div>
-        </div>
-      </Card>
+      <Link
+        href={`/courses/${course.slug}`}
+        className="group block h-full rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+        aria-label={
+          isEnrolled
+            ? `Continue learning ${course.title}`
+            : `Enroll in ${course.title}`
+        }
+        onClick={(e) => {
+          if (isEnrolled) return;
+          if (isLoggedIn) return;
+          if (!PUBLIC_AUTH_ENABLED) return;
+          e.preventDefault();
+          setAuthModalOpen(true);
+        }}
+      >
+        {cardInner}
+      </Link>
 
       {PUBLIC_AUTH_ENABLED ? (
-        <AuthModal
-          open={authModalOpen}
-          onOpenChange={setAuthModalOpen}
-        />
+        <AuthModal open={authModalOpen} onOpenChange={setAuthModalOpen} />
       ) : null}
     </motion.div>
   );

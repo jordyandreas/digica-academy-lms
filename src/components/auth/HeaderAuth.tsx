@@ -183,7 +183,7 @@ function LoggedInActions({
 }
 
 const RESET_LINK_ERROR =
-  "This reset link is invalid or expired. Request a new one.";
+  "This reset link is invalid or expired. Use Forgot password to chat Digica admin on WhatsApp.";
 const PASSWORD_UPDATED_INFO =
   "Your password was updated. Log in with your new password.";
 

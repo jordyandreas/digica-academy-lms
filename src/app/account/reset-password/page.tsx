@@ -68,8 +68,8 @@ function ResetPasswordExpired() {
         Reset link expired
       </h1>
       <p className="mt-2 text-zinc-600">
-        This reset link is invalid or expired. Request a new one from the log in
-        form.
+        This reset link is invalid or expired. Open Log in → Forgot password to
+        chat Digica admin on WhatsApp for a reset.
       </p>
     </div>
   );

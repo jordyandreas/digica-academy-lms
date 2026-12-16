@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useEffect, useMemo, useState } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -15,6 +15,7 @@ import { RegistrationSuccessDialog } from "@/components/program/RegistrationSucc
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import { getStudentProfile } from "@/features/profile/getStudentProfile";
+import type { StudentProfile } from "@/features/profile/types";
 import { createClient } from "@/lib/supabase/client";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
 import { toE164PhoneForInput } from "@/utils/phone";
@@ -173,48 +174,67 @@ function ProgramRegistrationFormInner({
     return () => window.clearTimeout(timeoutId);
   }, [initialSlots, isWorkshopPromo, remainingSlots]);
 
-  useEffect(() => {
-    if (!isLoggedIn) return;
-    if (displayName && !form.getValues("name")) {
-      form.setValue("name", displayName, { shouldDirty: false });
-    }
-    if (authEmail && !form.getValues("email")) {
-      form.setValue("email", authEmail, { shouldDirty: false });
-    }
-  }, [isLoggedIn, displayName, authEmail, form]);
+  const applyAccountPrefill = useCallback(
+    (profile: StudentProfile | null) => {
+      if (!isLoggedIn) return;
 
-  useEffect(() => {
-    if (!isLoggedIn || !userId || !isSupabaseConfigured()) return;
-
-    let cancelled = false;
-    const supabase = createClient();
-
-    void (async () => {
-      const profile = await getStudentProfile(supabase, userId);
-      if (!profile || cancelled) return;
-
-      if (profile.full_name && !form.getValues("name")) {
-        form.setValue("name", profile.full_name, { shouldDirty: false });
+      const nameFromProfile = profile?.full_name?.trim() || "";
+      const name = nameFromProfile || displayName || "";
+      if (name && !form.getValues("name")?.trim()) {
+        form.setValue("name", name, { shouldDirty: false });
       }
-      if (profile.phone && !form.getValues("phone")) {
+      if (authEmail && !form.getValues("email")?.trim()) {
+        form.setValue("email", authEmail, { shouldDirty: false });
+      }
+      if (profile?.phone && !form.getValues("phone")?.trim()) {
         form.setValue("phone", toE164PhoneForInput(profile.phone) ?? "", {
           shouldDirty: false,
         });
       }
-      if (profile.occupation && !form.getValues("occupation")) {
+      if (profile?.occupation && !form.getValues("occupation")?.trim()) {
         form.setValue("occupation", profile.occupation, { shouldDirty: false });
       }
-      if (profile.organization && !form.getValues("organization")) {
+      if (profile?.organization && !form.getValues("organization")?.trim()) {
         form.setValue("organization", profile.organization, {
           shouldDirty: false,
         });
       }
+    },
+    [authEmail, displayName, form, isLoggedIn],
+  );
+
+  const prefillFromAccount = useCallback(async () => {
+    if (!isLoggedIn) return;
+
+    applyAccountPrefill(null);
+
+    if (!userId || !isSupabaseConfigured()) return;
+
+    const supabase = createClient();
+    const profile = await getStudentProfile(supabase, userId);
+    applyAccountPrefill(profile);
+  }, [applyAccountPrefill, isLoggedIn, userId]);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    void (async () => {
+      if (!isLoggedIn) return;
+
+      applyAccountPrefill(null);
+
+      if (!userId || !isSupabaseConfigured()) return;
+
+      const supabase = createClient();
+      const profile = await getStudentProfile(supabase, userId);
+      if (cancelled) return;
+      applyAccountPrefill(profile);
     })();
 
     return () => {
       cancelled = true;
     };
-  }, [isLoggedIn, userId, form]);
+  }, [applyAccountPrefill, isLoggedIn, userId]);
 
   useEffect(() => {
     let cancelled = false;
@@ -286,6 +306,7 @@ function ProgramRegistrationFormInner({
       form.reset(defaultValues);
       setSubmitError(null);
       setPaymentWhatsAppUrl(null);
+      void prefillFromAccount();
     }
   };
 

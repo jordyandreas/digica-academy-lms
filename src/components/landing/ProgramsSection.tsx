@@ -23,8 +23,8 @@ type ProgramsSectionProps = {
 export default function ProgramsSection({
   result,
   sectionId = "programs",
-  heading = "Upcoming programs",
-  description = "Mini Bootcamp SQL, Mini Bootcamp Data Analytics, and Data Science Bootcamp.",
+  heading = "Live programs",
+  description = "Workshops and bootcamps with mentors — live, hands-on, cohort-based.",
   headingAs = "h2",
   showTagline = true,
   limit,
@@ -66,8 +66,8 @@ export default function ProgramsSection({
   return (
     <section id={sectionId} className="scroll-mt-24 px-6 py-16 md:py-20">
       <div className="mx-auto max-w-6xl space-y-8">
-        <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
-          <div className="space-y-2">
+        <div className="space-y-2">
+          <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
             {headingAs === "h1" ? (
               <h1 className="font-display text-3xl font-bold tracking-tight text-zinc-900">
                 {heading}
@@ -77,13 +77,13 @@ export default function ProgramsSection({
                 {heading}
               </h2>
             )}
-            <p className="max-w-xl text-sm text-zinc-600 md:text-[0.95rem]">
-              {description}
-            </p>
+            {showTagline ? (
+              <p className="shrink-0 pb-0.5 text-xs text-zinc-500">Live cohorts</p>
+            ) : null}
           </div>
-          {showTagline ? (
-            <p className="text-xs text-zinc-500">Live cohorts</p>
-          ) : null}
+          <p className="max-w-lg text-sm text-zinc-600 md:text-[0.95rem]">
+            {description}
+          </p>
         </div>
 
         {error ? (

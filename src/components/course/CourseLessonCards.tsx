@@ -66,7 +66,7 @@ export function CourseLessonCards({ course }: CourseLessonCardsProps) {
   } as const;
 
   return (
-    <section className="mt-12">
+    <section>
       <motion.div
         initial={reduceMotion ? false : { opacity: 0, y: 12 }}
         whileInView={reduceMotion ? undefined : { opacity: 1, y: 0 }}
@@ -211,7 +211,7 @@ function LessonCard({
               className="pointer-events-none absolute inset-0 bg-linear-to-t from-zinc-900/50 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100"
               aria-hidden
             />
-            <span className="pointer-events-none absolute bottom-3 left-3 rounded-full bg-primary-foreground/95 px-2.5 py-0.5 text-[11px] font-medium text-primary opacity-0 shadow-sm transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100 translate-y-1">
+            <span className="pointer-events-none absolute left-3 top-3 rounded-full bg-primary-foreground/95 px-2.5 py-0.5 text-[11px] font-medium text-primary shadow-sm">
               Lesson {index + 1}
             </span>
           </div>

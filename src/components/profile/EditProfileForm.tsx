@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -36,6 +36,21 @@ export function EditProfileForm({ email, defaultValues }: EditProfileFormProps) 
   });
   const [formError, setFormError] = useState<string | null>(null);
   const [successOpen, setSuccessOpen] = useState(false);
+
+  useEffect(() => {
+    form.reset({
+      full_name: defaultValues.full_name,
+      phone: defaultValues.phone,
+      occupation: defaultValues.occupation,
+      organization: defaultValues.organization,
+    });
+  }, [
+    defaultValues.full_name,
+    defaultValues.phone,
+    defaultValues.occupation,
+    defaultValues.organization,
+    form,
+  ]);
 
   const occupation = form.watch("occupation");
   const organizationCopy = useMemo(

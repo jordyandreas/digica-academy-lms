@@ -1,10 +1,12 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { CoursesCatalogGrid } from "@/components/course/CoursesCatalogGrid";
+import { RegistrationWhatsAppFab } from "@/components/program/RegistrationWhatsAppFab";
 import { Button } from "@/components/ui/button";
 import { HeaderAuth } from "@/components/auth/HeaderAuth";
 import { ChevronLeft } from "lucide-react";
 import { getPublishedCourses } from "@/features/courses/getPublishedCourses";
+import { buildCoursesCatalogHelpWhatsAppUrl } from "@/utils/admin-whatsapp";
 
 function CatalogFallback() {
   return (
@@ -21,6 +23,7 @@ function CatalogFallback() {
 
 export default async function CoursesPage() {
   const courses = await getPublishedCourses();
+  const helpWhatsAppUrl = buildCoursesCatalogHelpWhatsAppUrl();
 
   return (
     <div className="min-h-screen">
@@ -35,7 +38,7 @@ export default async function CoursesPage() {
           <HeaderAuth variant="compact" />
         </div>
       </header>
-      <main className="mx-auto max-w-6xl px-4 py-10">
+      <main className="mx-auto max-w-6xl px-4 py-10 pb-24">
         <div className="mb-8">
           <h1 className="font-display text-3xl font-bold tracking-tight text-zinc-900">
             Courses
@@ -48,6 +51,7 @@ export default async function CoursesPage() {
           <CoursesCatalogGrid courses={courses} />
         </Suspense>
       </main>
+      <RegistrationWhatsAppFab href={helpWhatsAppUrl} />
     </div>
   );
 }
