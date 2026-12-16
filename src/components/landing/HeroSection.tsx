@@ -99,7 +99,7 @@ export default function HeroSection() {
       </div>
 
       <div className="relative mx-auto grid max-w-6xl grid-cols-1 gap-8 lg:grid-cols-2 lg:items-center lg:gap-10 xl:min-h-[min(22rem,52svh)] xl:gap-12">
-        <div className="relative z-30 flex min-h-0 flex-col">
+        <div className="relative z-10 flex min-h-0 flex-col">
           <div className="flex min-h-0 flex-col">
             <AnimatePresence mode="wait" initial={false}>
               <motion.div

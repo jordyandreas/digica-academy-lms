@@ -16,7 +16,7 @@ import {
 } from "@/components/ui/card";
 import { useCourse } from "@/features/courses/hooks/useCourse";
 import { useCourseAccess } from "@/features/courses/hooks/useCourseAccess";
-import { PlayCircle } from "lucide-react";
+import { Clock, PlayCircle } from "lucide-react";
 
 const FALLBACK_COVER = "/images/placeholder/placeholder.webp";
 
@@ -231,7 +231,10 @@ function LessonCard({
                   {statusLabel}
                 </Badge>
               </div>
-              <p className="text-sm text-zinc-500">{lesson.duration} min</p>
+              <p className="inline-flex items-center gap-1.5 text-sm text-zinc-500">
+                <Clock className="h-3.5 w-3.5 shrink-0" aria-hidden />
+                <span>{lesson.duration} min</span>
+              </p>
             </div>
           </CardHeader>
           <CardContent className="min-h-0 flex-1">

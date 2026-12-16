@@ -34,7 +34,7 @@ export function HomeClient({ programsResult, courses, articles }: HomeClientProp
 
   return (
     <div className="flex min-h-screen flex-col bg-gradient-to-b from-white via-primary/5 to-white">
-      <header className="sticky top-0 z-30 border-b border-zinc-200/80 bg-white/70 backdrop-blur supports-[backdrop-filter]:bg-white/60">
+      <header className="sticky top-0 z-50 border-b border-zinc-200/80 bg-white/70 backdrop-blur supports-[backdrop-filter]:bg-white/60">
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4 sm:h-16 sm:px-6">
           <div className="flex min-w-0 flex-1 items-center gap-1 sm:gap-2 lg:flex-none lg:gap-3">
             <DigicaLogo

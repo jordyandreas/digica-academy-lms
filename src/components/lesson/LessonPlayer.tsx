@@ -1,6 +1,7 @@
 "use client";
 
 import { HeaderAuth } from "@/components/auth/HeaderAuth";
+import { CourseCompletionModal } from "@/components/lesson/CourseCompletionModal";
 import { LessonCurriculum } from "@/components/lesson/LessonCurriculum";
 import { LessonTabbedPanel } from "@/components/lesson/LessonTabbedPanel";
 import { CoursePurchaseButton } from "@/components/course/CoursePurchaseButton";
@@ -82,13 +83,31 @@ export function LessonPlayer({
   const isMd = useMediaMd();
   const { markLessonCompleted, isLessonCompleted } = useLessonProgress();
   const { markLessonVisited } = useCourseAccess();
+  const [completionModalOpen, setCompletionModalOpen] = useState(false);
+  const [markingComplete, setMarkingComplete] = useState(false);
 
   useEffect(() => {
     if (canPlay) markLessonVisited(lesson.id);
   }, [canPlay, lesson.id, markLessonVisited]);
 
   const handleMarkCompleted = () => {
-    if (canPlay) markLessonCompleted(lesson.id);
+    if (!canPlay || markingComplete) return;
+    setMarkingComplete(true);
+    void (async () => {
+      try {
+        const result = await markLessonCompleted({
+          lessonId: lesson.id,
+          courseId: course.id,
+        });
+        if (result?.courseJustCompleted) {
+          setCompletionModalOpen(true);
+        }
+      } catch (error) {
+        console.warn("[lms] Could not mark lesson completed:", error);
+      } finally {
+        setMarkingComplete(false);
+      }
+    })();
   };
 
   const completed = isLessonCompleted(lesson.id);
@@ -241,7 +260,7 @@ export function LessonPlayer({
                       lesson={lesson}
                       currentModule={module}
                       onMarkCompleted={handleMarkCompleted}
-                      isCompleted={completed}
+                      isCompleted={completed || markingComplete}
                     />
                   </div>
                 </motion.div>
@@ -250,6 +269,12 @@ export function LessonPlayer({
           </main>
         </div>
       </div>
+
+      <CourseCompletionModal
+        open={completionModalOpen}
+        onOpenChange={setCompletionModalOpen}
+        courseTitle={course.title}
+      />
     </div>
   );
 }
