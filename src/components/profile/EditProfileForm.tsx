@@ -112,7 +112,7 @@ export function EditProfileForm({ email, defaultValues }: EditProfileFormProps) 
         name="phone"
         label="WhatsApp number"
         placeholder="812 3456 7890"
-        description="Optional. Used to prefill program registration."
+        description="Used to contact you and prefill program registration."
         componentProps={{
           input: { id: "profile-phone", autoComplete: "tel" },
         }}

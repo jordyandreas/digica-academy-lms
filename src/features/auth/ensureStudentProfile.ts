@@ -1,4 +1,5 @@
 import type { SupabaseClient, User } from "@supabase/supabase-js";
+import { normalizePhoneForSubmit } from "@/utils/phone";
 
 export async function ensureStudentProfile(
   supabase: SupabaseClient,
@@ -10,10 +11,15 @@ export async function ensureStudentProfile(
     typeof user.user_metadata?.full_name === "string"
       ? user.user_metadata.full_name.trim()
       : "";
+  const rawPhone =
+    typeof user.user_metadata?.phone === "string"
+      ? user.user_metadata.phone.trim()
+      : "";
+  const phone = rawPhone ? normalizePhoneForSubmit(rawPhone) : "";
 
   const { data: existing, error: readError } = await supabase
     .from("profiles")
-    .select("id, full_name, role")
+    .select("id, full_name, phone, role")
     .eq("id", user.id)
     .maybeSingle();
 
@@ -31,6 +37,7 @@ export async function ensureStudentProfile(
       id: user.id,
       role: "student",
       ...(fullName ? { full_name: fullName } : {}),
+      ...(phone ? { phone } : {}),
     });
     if (error) {
       console.warn(
@@ -41,17 +48,25 @@ export async function ensureStudentProfile(
     return;
   }
 
-  // Trigger often creates the row without full_name; fill it when metadata has one.
+  // Trigger often creates the row without full_name/phone; fill from metadata.
+  const updates: { full_name?: string; phone?: string } = {};
   if (fullName && !existing.full_name?.trim()) {
-    const { error } = await supabase
-      .from("profiles")
-      .update({ full_name: fullName })
-      .eq("id", user.id);
-    if (error) {
-      console.warn(
-        "[auth] Could not backfill profiles.full_name:",
-        error.message,
-      );
-    }
+    updates.full_name = fullName;
+  }
+  if (phone && !existing.phone?.trim()) {
+    updates.phone = phone;
+  }
+
+  if (Object.keys(updates).length === 0) return;
+
+  const { error } = await supabase
+    .from("profiles")
+    .update(updates)
+    .eq("id", user.id);
+  if (error) {
+    console.warn(
+      "[auth] Could not backfill profile fields:",
+      error.message,
+    );
   }
 }

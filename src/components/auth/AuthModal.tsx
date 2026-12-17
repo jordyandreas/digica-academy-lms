@@ -5,7 +5,10 @@ import Link from "next/link";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { X } from "lucide-react";
-import { TextInputController } from "@/components/controllers";
+import {
+  PhoneInputController,
+  TextInputController,
+} from "@/components/controllers";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -106,7 +109,12 @@ export function AuthModal({
     }
 
     if (isRegister) {
-      const result = await signUp(trimmedEmail, values.password, trimmedName);
+      const result = await signUp(
+        trimmedEmail,
+        values.password,
+        trimmedName,
+        values.phone.trim(),
+      );
       if (result.error) {
         setError(result.error);
         return;
@@ -212,6 +220,23 @@ export function AuthModal({
                 },
               }}
             />
+
+            {isRegister ? (
+              <PhoneInputController
+                form={form}
+                name="phone"
+                label="WhatsApp number"
+                required
+                placeholder="812 3456 7890"
+                componentProps={{
+                  input: {
+                    ...inputProps,
+                    id: "auth-phone",
+                    autoComplete: "tel",
+                  },
+                }}
+              />
+            ) : null}
 
             {!isForgot ? (
               <TextInputController

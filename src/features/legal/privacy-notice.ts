@@ -19,8 +19,8 @@ export const PRIVACY_NOTICE: LegalDocumentContent = {
         "We collect the information you submit and the technical data needed to keep you signed in.",
       ],
       bullets: [
-        "Account signup and login: full name, email address, and password. Passwords are stored in hashed form, not as readable text.",
-        "Student profile: phone number, occupation, and organization, if you add them. These details can prefill program registration when you are logged in.",
+        "Account signup and login: full name, email address, WhatsApp number, and password. Passwords are stored in hashed form, not as readable text.",
+        "Student profile: occupation and organization, if you add them, plus updates to your name or WhatsApp number. These details can prefill program registration when you are logged in.",
         "Program registration: name, email, phone, occupation, and organization. Paid bootcamp or mini bootcamp registrations may also include registration source, selected package, package price, and, for a “join with a friend” package, your friend’s name and phone number.",
         "Usage needed to run the service: account identifiers, course access records, and session cookies that keep you logged in.",
       ],

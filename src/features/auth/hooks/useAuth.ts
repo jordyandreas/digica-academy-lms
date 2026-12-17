@@ -68,7 +68,8 @@ export function useAuth() {
     async (
       email: string,
       password: string,
-      fullName: string
+      fullName: string,
+      phone: string
     ): Promise<AuthActionResult> => {
       if (!isSupabaseConfigured()) return authNotConfiguredResult();
 
@@ -80,6 +81,7 @@ export function useAuth() {
           emailRedirectTo: `${window.location.origin}/auth/callback`,
           data: {
             full_name: fullName.trim(),
+            phone: phone.trim(),
           },
         },
       });

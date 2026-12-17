@@ -3,11 +3,7 @@
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import {
-  ChevronRight,
-  Presentation,
-  Star,
-} from "lucide-react";
+import { ChevronRight, Presentation } from "lucide-react";
 import { motion, useReducedMotion } from "framer-motion";
 import type { Course } from "@/lib/types";
 import { Card } from "@/components/ui/card";
@@ -76,30 +72,6 @@ export function CourseCard({ course, variant = "default" }: CourseCardProps) {
               {course.level}
             </span>
           </span>
-          {typeof course.rating === "number" ? (
-            <>
-              <span className="text-zinc-400" aria-hidden>
-                ·
-              </span>
-              <span className="inline-flex min-w-0 items-center gap-1.5">
-                <Star
-                  className="h-3.5 w-3.5 shrink-0 fill-amber-400 text-amber-400"
-                  aria-hidden
-                />
-                <span className="truncate font-medium tabular-nums">
-                  {course.rating.toFixed(1)}
-                  {typeof course.reviewCount === "number" ||
-                  typeof course.studentCount === "number"
-                    ? ` (${
-                        typeof course.studentCount === "number"
-                          ? course.studentCount.toLocaleString()
-                          : course.reviewCount
-                      })`
-                    : null}
-                </span>
-              </span>
-            </>
-          ) : null}
         </div>
 
         {isEnrolled || progressPercent > 0 ? (

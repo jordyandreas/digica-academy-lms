@@ -2,11 +2,21 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { BookOpen, FileText, KeyRound, LogOut, Shield, SquarePen } from "lucide-react";
+import {
+  Award,
+  BookOpen,
+  FileText,
+  KeyRound,
+  LogOut,
+  Shield,
+  SquarePen,
+} from "lucide-react";
 import { LEGAL_PATHS } from "@/features/legal/constants";
 import { useAuth } from "@/features/auth/hooks/useAuth";
+import { useIssuedCertificateCount } from "@/features/certificates/hooks/useIssuedCertificateCount";
 import { AuthModal, type AuthMode } from "@/components/auth/AuthModal";
 import { UserAvatar } from "@/components/auth/UserAvatar";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -37,6 +47,8 @@ function LoggedInActions({
   className?: string;
 }) {
   const [accountOpen, setAccountOpen] = useState(false);
+  const { count: issuedCertificateCount } = useIssuedCertificateCount();
+  const hasCertificates = issuedCertificateCount > 0;
 
   return (
     <div className={cn("flex items-center", className)}>
@@ -119,6 +131,30 @@ function LoggedInActions({
                     My Courses
                   </Link>
                 ) : null}
+                <Link
+                  href="/account/certificates"
+                  onClick={() => setAccountOpen(false)}
+                  className="flex items-center gap-2.5 px-6 py-3 text-sm font-medium text-zinc-900 hover:bg-zinc-50"
+                >
+                  <Award
+                    className="h-4 w-4 shrink-0 text-primary"
+                    strokeWidth={1.75}
+                    aria-hidden
+                  />
+                  <span className="flex min-w-0 flex-1 items-center justify-between gap-2">
+                    My Certificates
+                    {hasCertificates ? (
+                      <Badge
+                        variant="default"
+                        className="shrink-0 rounded-full px-2 py-0 text-[10px] font-semibold"
+                      >
+                        {issuedCertificateCount > 1
+                          ? `${issuedCertificateCount} E-Certificates`
+                          : "E-Certificate"}
+                      </Badge>
+                    ) : null}
+                  </span>
+                </Link>
                 <Link
                   href="/account/change-password"
                   onClick={() => setAccountOpen(false)}

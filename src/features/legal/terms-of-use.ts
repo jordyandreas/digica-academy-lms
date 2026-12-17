@@ -23,7 +23,7 @@ export const TERMS_OF_USE: LegalDocumentContent = {
     {
       title: "Eligibility and accounts",
       paragraphs: [
-        "You must provide accurate information when you register. Account signup currently collects your full name, email address, and password.",
+        "You must provide accurate information when you register. Account signup currently collects your full name, email address, WhatsApp number, and password.",
         "You are responsible for keeping your password confidential and for activity on your account. Notify us promptly if you believe someone else has used your account.",
         "One person should use one account. We may refuse, suspend, or close an account if information is false, access is shared in a way that violates these terms, or we reasonably believe the account is being misused.",
       ],

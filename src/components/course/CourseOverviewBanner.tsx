@@ -11,7 +11,9 @@ import type { Course } from "@/lib/types";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { CourseProgress } from "@/app/courses/[courseSlug]/CourseProgress";
+import { CertificateDownloadButton } from "@/components/certificates/CertificateDownloadButton";
 import { CoursePurchaseButton } from "@/components/course/CoursePurchaseButton";
+import { useCourseIssuedCertificate } from "@/features/certificates/hooks/useCourseIssuedCertificate";
 import { useCourse } from "@/features/courses/hooks/useCourse";
 import { useCourseAccess } from "@/features/courses/hooks/useCourseAccess";
 import { Check, PlayCircle } from "lucide-react";
@@ -25,6 +27,9 @@ export function CourseOverviewBanner({ course }: CourseOverviewBannerProps) {
   const reduceMotion = useReducedMotion();
   const { isPurchased, isLessonVisited } = useCourseAccess();
   const { totalLessons, completedCount, isLessonCompleted } = useCourse(course);
+  const { certificate: issuedCertificate } = useCourseIssuedCertificate(
+    course.id,
+  );
 
   const purchased = isPurchased(course.slug);
 
@@ -234,17 +239,34 @@ export function CourseOverviewBanner({ course }: CourseOverviewBannerProps) {
             transition={{ delay: reduceMotion ? 0 : 0.2, ...contentSpring }}
           >
             <div className="flex flex-wrap items-center gap-3 sm:gap-4">
-              {purchased && firstLesson ? (
-                <Button
-                  asChild
-                  size="default"
-                  className="gap-2 bg-primary-foreground px-5 text-primary hover:bg-primary-foreground/90"
-                >
-                  <Link href={`/courses/${course.slug}/lesson/${firstLesson.slug}`}>
-                    <PlayCircle className="h-4 w-4" />
-                    Start course
-                  </Link>
-                </Button>
+              {purchased ? (
+                <>
+                  {firstLesson ? (
+                    <Button
+                      asChild
+                      size="default"
+                      className="gap-2 bg-primary-foreground px-5 text-primary hover:bg-primary-foreground/90"
+                    >
+                      <Link
+                        href={`/courses/${course.slug}/lesson/${firstLesson.slug}`}
+                      >
+                        <PlayCircle className="h-4 w-4" />
+                        Start course
+                      </Link>
+                    </Button>
+                  ) : null}
+                  {issuedCertificate ? (
+                    <CertificateDownloadButton
+                      storagePath={issuedCertificate.certificateStoragePath}
+                      fileName={issuedCertificate.certificateFileName}
+                      label="Download certificate"
+                      size="default"
+                      align="start"
+                      className="border border-primary-foreground/40 bg-transparent px-5 text-primary-foreground hover:bg-primary-foreground/15 hover:text-primary-foreground"
+                      errorClassName="text-primary-foreground/90"
+                    />
+                  ) : null}
+                </>
               ) : (
                 <>
                   <CoursePurchaseButton
@@ -266,7 +288,9 @@ export function CourseOverviewBanner({ course }: CourseOverviewBannerProps) {
             </div>
             <p className="text-xs text-primary-foreground/65">
               {purchased
-                ? "Jump into the first lesson or pick one below."
+                ? issuedCertificate
+                  ? "Your e-certificate is ready. Download it here or from My Certificates."
+                  : "Jump into the first lesson or pick one below."
                 : "Chat Digica on WhatsApp to pay. Access is activated on your account after payment."}
             </p>
           </motion.div>
