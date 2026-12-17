@@ -257,6 +257,7 @@ export function CourseOverviewBanner({ course }: CourseOverviewBannerProps) {
                   ) : null}
                   {issuedCertificate ? (
                     <CertificateDownloadButton
+                      completionId={issuedCertificate.id}
                       storagePath={issuedCertificate.certificateStoragePath}
                       fileName={issuedCertificate.certificateFileName}
                       label="Download certificate"

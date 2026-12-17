@@ -55,6 +55,9 @@ type RegistrationProgramPayload = {
   promo_bareng_teman_price?: number | null;
   wa_group_link?: string | null;
   registration_link?: string | null;
+  start_date?: string | null;
+  start_time?: string | null;
+  end_time?: string | null;
 };
 
 type ProgramRegistrationFormProps = {
@@ -104,6 +107,13 @@ function ProgramRegistrationFormInner({
   );
   const [waGroupLink, setWaGroupLink] = useState("");
   const [registrationLink, setRegistrationLink] = useState("");
+  const [scheduleStartDate, setScheduleStartDate] = useState<string | null>(
+    null,
+  );
+  const [scheduleStartTime, setScheduleStartTime] = useState<string | null>(
+    null,
+  );
+  const [scheduleEndTime, setScheduleEndTime] = useState<string | null>(null);
   const [offersError, setOffersError] = useState<string | null>(null);
   const [offersLoading, setOffersLoading] = useState(paid);
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -266,6 +276,9 @@ function ProgramRegistrationFormInner({
         });
         setWaGroupLink(data.program?.wa_group_link?.trim() ?? "");
         setRegistrationLink(data.program?.registration_link?.trim() ?? "");
+        setScheduleStartDate(data.program?.start_date?.trim() ?? null);
+        setScheduleStartTime(data.program?.start_time?.trim() ?? null);
+        setScheduleEndTime(data.program?.end_time?.trim() ?? null);
       } catch {
         if (!cancelled && paid) {
           setOffersError("Could not load registration offers.");
@@ -675,6 +688,10 @@ function ProgramRegistrationFormInner({
         waGroupUrl={waGroupLink}
         inviteUrl={inviteUrl}
         paymentWhatsAppUrl={paymentWhatsAppUrl}
+        programTitle={programTitle}
+        startDate={scheduleStartDate}
+        startTime={scheduleStartTime}
+        endTime={scheduleEndTime}
       />
     </>
   );

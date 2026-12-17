@@ -50,13 +50,13 @@ export async function getIssuedCertificates(
     }));
 }
 
-export async function getIssuedCertificateCount(
+export async function getIssuedCertificateIds(
   supabase: SupabaseClient,
   userId: string,
-): Promise<number> {
-  const { count, error } = await supabase
+): Promise<string[]> {
+  const { data, error } = await supabase
     .from("lms_course_completions")
-    .select("id", { count: "exact", head: true })
+    .select("id")
     .eq("user_id", userId)
     .eq("status", "issued")
     .not("certificate_storage_path", "is", null);
@@ -65,7 +65,17 @@ export async function getIssuedCertificateCount(
     throw error;
   }
 
-  return count ?? 0;
+  return (data ?? [])
+    .map((row) => row.id)
+    .filter((id): id is string => typeof id === "string");
+}
+
+export async function getIssuedCertificateCount(
+  supabase: SupabaseClient,
+  userId: string,
+): Promise<number> {
+  const ids = await getIssuedCertificateIds(supabase, userId);
+  return ids.length;
 }
 
 export async function getIssuedCertificateForCourse(

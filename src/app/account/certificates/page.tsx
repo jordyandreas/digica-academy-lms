@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { Award, ChevronLeft } from "lucide-react";
 import { HeaderAuth } from "@/components/auth/HeaderAuth";
 import { CertificateDownloadButton } from "@/components/certificates/CertificateDownloadButton";
+import { MarkCertificatesSeen } from "@/components/certificates/MarkCertificatesSeen";
 import { Button } from "@/components/ui/button";
 import { getIssuedCertificates } from "@/features/certificates/getIssuedCertificates";
 import { formatDateDisplay } from "@/lib/date-utils";
@@ -79,36 +80,40 @@ export default async function AccountCertificatesPage() {
             </Button>
           </div>
         ) : (
-          <ul className="space-y-3">
-            {certificates.map((certificate) => (
-              <li
-                key={certificate.id}
-                className="flex items-start justify-between gap-4 rounded-2xl border border-zinc-200 bg-white px-4 py-4 shadow-sm"
-              >
-                <div className="min-w-0 space-y-1">
-                  <p className="font-semibold text-zinc-900">
-                    {certificate.courseTitle}
-                  </p>
-                  <p className="text-xs text-zinc-500">
-                    Completed{" "}
-                    {formatDateDisplay(new Date(certificate.completedAt))}
-                    {certificate.issuedAt
-                      ? ` · Issued ${formatDateDisplay(new Date(certificate.issuedAt))}`
-                      : null}
-                  </p>
-                  {certificate.certificateFileName ? (
-                    <p className="truncate text-xs text-zinc-400">
-                      {certificate.certificateFileName}
+          <>
+            <MarkCertificatesSeen ids={certificates.map((c) => c.id)} />
+            <ul className="space-y-3">
+              {certificates.map((certificate) => (
+                <li
+                  key={certificate.id}
+                  className="flex items-start justify-between gap-4 rounded-2xl border border-zinc-200 bg-white px-4 py-4 shadow-sm"
+                >
+                  <div className="min-w-0 space-y-1">
+                    <p className="font-semibold text-zinc-900">
+                      {certificate.courseTitle}
                     </p>
-                  ) : null}
-                </div>
-                <CertificateDownloadButton
-                  storagePath={certificate.certificateStoragePath}
-                  fileName={certificate.certificateFileName}
-                />
-              </li>
-            ))}
-          </ul>
+                    <p className="text-xs text-zinc-500">
+                      Completed{" "}
+                      {formatDateDisplay(new Date(certificate.completedAt))}
+                      {certificate.issuedAt
+                        ? ` · Issued ${formatDateDisplay(new Date(certificate.issuedAt))}`
+                        : null}
+                    </p>
+                    {certificate.certificateFileName ? (
+                      <p className="truncate text-xs text-zinc-400">
+                        {certificate.certificateFileName}
+                      </p>
+                    ) : null}
+                  </div>
+                  <CertificateDownloadButton
+                    completionId={certificate.id}
+                    storagePath={certificate.certificateStoragePath}
+                    fileName={certificate.certificateFileName}
+                  />
+                </li>
+              ))}
+            </ul>
+          </>
         )}
       </main>
     </div>

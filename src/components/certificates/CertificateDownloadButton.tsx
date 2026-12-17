@@ -5,9 +5,12 @@ import { Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { createClient } from "@/lib/supabase/client";
 import { createCertificateDownloadUrl } from "@/features/certificates/createCertificateDownloadUrl";
+import { markCertificateSeen } from "@/features/certificates/seenCertificatesStorage";
 import { cn } from "@/lib/utils";
 
 interface CertificateDownloadButtonProps {
+  /** Course completion id — marks the header badge as seen after download. */
+  completionId?: string;
   storagePath: string;
   fileName?: string | null;
   label?: string;
@@ -18,6 +21,7 @@ interface CertificateDownloadButtonProps {
 }
 
 export function CertificateDownloadButton({
+  completionId,
   storagePath,
   fileName,
   label = "Download",
@@ -43,6 +47,9 @@ export function CertificateDownloadButton({
       document.body.appendChild(link);
       link.click();
       link.remove();
+      if (completionId) {
+        markCertificateSeen(completionId);
+      }
     } catch (downloadError) {
       console.error("Certificate download failed:", downloadError);
       setError("Could not download. Try again.");

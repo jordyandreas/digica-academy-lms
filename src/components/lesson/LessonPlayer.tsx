@@ -3,6 +3,7 @@
 import { HeaderAuth } from "@/components/auth/HeaderAuth";
 import { CourseCompletionModal } from "@/components/lesson/CourseCompletionModal";
 import { LessonCurriculum } from "@/components/lesson/LessonCurriculum";
+import { LessonCheckQuiz } from "@/components/lesson/LessonCheckQuiz";
 import { LessonTabbedPanel } from "@/components/lesson/LessonTabbedPanel";
 import { CoursePurchaseButton } from "@/components/course/CoursePurchaseButton";
 import { LessonVideo } from "@/components/lesson/LessonVideo";
@@ -255,6 +256,7 @@ export function LessonPlayer({
                         </Button>
                       </div>
                     )}
+                    <LessonCheckQuiz lessonId={lesson.id} enabled={canPlay} />
                     <LessonTabbedPanel
                       course={course}
                       lesson={lesson}

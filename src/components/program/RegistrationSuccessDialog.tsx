@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { Copy, MessageCircle } from "lucide-react";
+import { useMemo, useState } from "react";
+import { CalendarPlus, Copy, MessageCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -12,11 +12,12 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
+import { buildGoogleCalendarUrl } from "@/utils/google-calendar";
 
 type SuccessStepCardProps = {
   title: string;
   description: string;
-  badge: "Required" | "Optional" | "Wajib" | "Opsional";
+  badge: "Required" | "Optional" | "Recommended" | "Wajib" | "Opsional";
   emphasized?: boolean;
   children: React.ReactNode;
 };
@@ -28,7 +29,8 @@ function SuccessStepCard({
   emphasized = false,
   children,
 }: SuccessStepCardProps) {
-  const isRequired = badge === "Required" || badge === "Wajib";
+  const isRequired =
+    badge === "Required" || badge === "Wajib" || badge === "Recommended";
 
   return (
     <div
@@ -74,6 +76,10 @@ type RegistrationSuccessDialogProps = {
   waGroupUrl: string;
   inviteUrl: string;
   paymentWhatsAppUrl: string | null;
+  programTitle?: string;
+  startDate?: string | null;
+  startTime?: string | null;
+  endTime?: string | null;
 };
 
 async function copyText(value: string) {
@@ -89,8 +95,40 @@ export function RegistrationSuccessDialog({
   waGroupUrl,
   inviteUrl,
   paymentWhatsAppUrl,
+  programTitle = "",
+  startDate = null,
+  startTime = null,
+  endTime = null,
 }: RegistrationSuccessDialogProps) {
   const [copied, setCopied] = useState<"invite" | "wa" | null>(null);
+
+  const googleCalendarUrl = useMemo(() => {
+    if (isBootcamp || isWorkshopPromo) return null;
+    if (!startDate || !startTime) return null;
+
+    const detailParts = [
+      "You're registered for this Digica workshop.",
+      hasWaGroupLink ? `WhatsApp group: ${waGroupUrl}` : null,
+    ].filter(Boolean);
+
+    return buildGoogleCalendarUrl({
+      title: programTitle.trim() || "Digica Workshop",
+      startDate,
+      startTime,
+      endTime,
+      details: detailParts.join("\n\n"),
+      location: hasWaGroupLink ? waGroupUrl : null,
+    });
+  }, [
+    hasWaGroupLink,
+    isBootcamp,
+    isWorkshopPromo,
+    programTitle,
+    startDate,
+    startTime,
+    endTime,
+    waGroupUrl,
+  ]);
 
   const markCopied = (key: "invite" | "wa") => {
     setCopied(key);
@@ -267,6 +305,26 @@ export function RegistrationSuccessDialog({
                         pembayaran.
                       </p>
                     )}
+                  </SuccessStepCard>
+                ) : null}
+
+                {googleCalendarUrl ? (
+                  <SuccessStepCard
+                    title="Add to Google Calendar"
+                    description="Save the workshop date so you don't miss it. Opens Google Calendar — just tap Save."
+                    badge="Recommended"
+                    emphasized={!isBootcamp && !hasWaGroupLink}
+                  >
+                    <Button asChild className="h-11 w-full gap-2">
+                      <a
+                        href={googleCalendarUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        <CalendarPlus className="h-4 w-4" />
+                        Add to Google Calendar
+                      </a>
+                    </Button>
                   </SuccessStepCard>
                 ) : null}
 

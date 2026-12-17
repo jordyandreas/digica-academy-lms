@@ -11,7 +11,7 @@ import { LessonNavigation } from "@/components/lesson/LessonNavigation";
 const TABS = [
   { id: "overview", label: "Course Overview" },
   { id: "skills", label: "Your Skills" },
-  { id: "reviews", label: "Reviews" },
+  // Reviews hidden until a real review system ships.
   { id: "results", label: "Results" },
   { id: "faq", label: "FAQ" },
 ] as const;
@@ -183,28 +183,6 @@ export function LessonTabbedPanel({
             ) : (
               <p className="text-sm text-zinc-500">
                 Outcomes for this course will appear here.
-              </p>
-            )}
-          </div>
-        )}
-
-        {activeTab === "reviews" && (
-          <div className="space-y-3">
-            <h3 className="text-lg font-semibold text-zinc-900">Reviews</h3>
-            {course.rating != null && course.reviewCount != null ? (
-              <p className="text-zinc-600">
-                <span className="font-medium text-zinc-900">
-                  {course.rating.toFixed(1)}
-                </span>{" "}
-                average rating from{" "}
-                <span className="font-medium text-zinc-900">
-                  {course.reviewCount}
-                </span>{" "}
-                reviews.
-              </p>
-            ) : (
-              <p className="text-sm text-zinc-500">
-                Reviews will be available soon.
               </p>
             )}
           </div>
