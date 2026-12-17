@@ -1,17 +1,77 @@
 import Link from "next/link";
-import { ClipboardList } from "lucide-react";
+import { ClipboardList, Lock } from "lucide-react";
 import type { PracticeAssignment } from "@/lib/types";
+import { CoursePurchaseButton } from "@/components/course/CoursePurchaseButton";
 import { Button } from "@/components/ui/button";
 
-type CoursePracticeAssignmentSectionProps = {
+type UnlockedProps = {
+  locked?: false;
   courseSlug: string;
   assignment: PracticeAssignment;
 };
 
-export function CoursePracticeAssignmentSection({
-  courseSlug,
-  assignment,
-}: CoursePracticeAssignmentSectionProps) {
+type LockedProps = {
+  locked: true;
+  title: string;
+  taskCount?: number;
+  courseTitle: string;
+  priceLabel?: string | null;
+};
+
+type CoursePracticeAssignmentSectionProps = UnlockedProps | LockedProps;
+
+export function CoursePracticeAssignmentSection(
+  props: CoursePracticeAssignmentSectionProps,
+) {
+  if (props.locked) {
+    const { title, taskCount = 0, courseTitle, priceLabel } = props;
+    return (
+      <section
+        aria-labelledby="practice-assignment-heading"
+        className="rounded-2xl border border-zinc-200 bg-zinc-50/80 p-6 sm:p-8"
+      >
+        <div className="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
+          <div className="min-w-0 space-y-3">
+            <div className="flex items-center gap-2 text-primary">
+              <Lock className="h-5 w-5 shrink-0" aria-hidden />
+              <p className="text-xs font-semibold uppercase tracking-wider">
+                Practice
+              </p>
+            </div>
+            <h2
+              id="practice-assignment-heading"
+              className="font-display text-2xl font-bold tracking-tight text-zinc-900 sm:text-3xl"
+            >
+              {title}
+            </h2>
+            <p className="max-w-2xl text-sm leading-relaxed text-zinc-600 sm:text-base">
+              SQL practice case included with this course. Unlock after Digica
+              activates your access.
+            </p>
+            {taskCount > 0 ? (
+              <ul className="flex flex-wrap gap-3 text-xs text-zinc-500 sm:text-sm">
+                <li className="inline-flex items-center gap-1.5 rounded-full border border-zinc-200 bg-white px-3 py-1">
+                  {taskCount} question{taskCount === 1 ? "" : "s"}
+                </li>
+                <li className="inline-flex items-center gap-1.5 rounded-full border border-zinc-200 bg-white px-3 py-1">
+                  Locked
+                </li>
+              </ul>
+            ) : null}
+          </div>
+
+          <CoursePurchaseButton
+            courseTitle={courseTitle}
+            priceLabel={priceLabel}
+            tone="default"
+            className="shrink-0 self-start"
+          />
+        </div>
+      </section>
+    );
+  }
+
+  const { courseSlug, assignment } = props;
   const taskCount = assignment.tasks.length;
 
   return (

@@ -8,10 +8,12 @@ import type {
 } from "@/lib/types";
 import { CourseSetupGuideSection } from "@/components/course/CourseSetupGuideSection";
 import { Button } from "@/components/ui/button";
+import { resolveSetupGuideHref } from "@/features/practice-assignments/setupGuideUrl";
 import { cn } from "@/lib/utils";
 import Link from "next/link";
 
 type PracticeAssignmentHubProps = {
+  courseSlug: string;
   assignment: PracticeAssignment;
 };
 
@@ -148,6 +150,7 @@ function QuestionGroup({
 }
 
 export function PracticeAssignmentHub({
+  courseSlug,
   assignment,
 }: PracticeAssignmentHubProps) {
   const intermediate = assignment.tasks.filter(
@@ -160,13 +163,16 @@ export function PracticeAssignmentHub({
     (task) =>
       task.difficulty !== "intermediate" && task.difficulty !== "advanced",
   );
+  const setupGuideHref = assignment.setupGuideUrl
+    ? resolveSetupGuideHref(courseSlug, assignment.setupGuideUrl)
+    : "";
 
   return (
     <div className="space-y-10">
-      {assignment.setupGuideUrl ? (
+      {setupGuideHref ? (
         <CourseSetupGuideSection
           title={assignment.setupGuideTitle}
-          url={assignment.setupGuideUrl}
+          url={setupGuideHref}
           compact
         />
       ) : null}
