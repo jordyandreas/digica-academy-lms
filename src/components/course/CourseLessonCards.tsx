@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
@@ -14,13 +14,21 @@ import {
   CardFooter,
   CardHeader,
 } from "@/components/ui/card";
+import { LockedLessonPreviewModal } from "@/components/course/LockedLessonPreviewModal";
 import { useCourse } from "@/features/courses/hooks/useCourse";
 import { useCourseAccess } from "@/features/courses/hooks/useCourseAccess";
-import { Clock, PlayCircle } from "lucide-react";
+import { Clock, Lock, PlayCircle } from "lucide-react";
 
 const FALLBACK_COVER = "/images/placeholder/placeholder.webp";
 
 type LessonStatus = "not_started" | "in_progress" | "completed";
+
+type LockedPreview = {
+  lesson: Lesson;
+  moduleTitle: string;
+  index: number;
+  excerpt: string;
+};
 
 interface CourseLessonCardsProps {
   course: Course;
@@ -31,12 +39,15 @@ export function CourseLessonCards({ course }: CourseLessonCardsProps) {
   const { isPurchased, isLessonVisited } = useCourseAccess();
   const { isLessonCompleted } = useCourse(course);
   const purchased = isPurchased(course.slug);
+  const [lockedPreview, setLockedPreview] = useState<LockedPreview | null>(
+    null,
+  );
 
   const rows = course.modules.flatMap((module) =>
     module.lessons.map((lesson) => ({
       lesson,
       moduleTitle: module.title,
-    }))
+    })),
   );
 
   const containerVariants = {
@@ -50,9 +61,7 @@ export function CourseLessonCards({ course }: CourseLessonCardsProps) {
   } as const;
 
   const itemVariants = {
-    hidden: reduceMotion
-      ? { opacity: 1, y: 0 }
-      : { opacity: 0, y: 20 },
+    hidden: reduceMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 },
     show: {
       opacity: 1,
       y: 0,
@@ -81,7 +90,9 @@ export function CourseLessonCards({ course }: CourseLessonCardsProps) {
           Lessons
         </h2>
         <p className="mt-1 text-sm text-zinc-500">
-          Work through each lesson in order or jump to a topic you need.
+          {purchased
+            ? "Work through each lesson in order or jump to a topic you need."
+            : "Browse the outline. Tap a lesson to preview what’s inside."}
         </p>
       </motion.div>
 
@@ -108,13 +119,36 @@ export function CourseLessonCards({ course }: CourseLessonCardsProps) {
                 lesson,
                 purchased,
                 isLessonCompleted,
-                isLessonVisited
+                isLessonVisited,
               )}
               reduceMotion={!!reduceMotion}
+              onLockedClick={() =>
+                setLockedPreview({
+                  lesson,
+                  moduleTitle,
+                  index,
+                  excerpt: excerptFromLessonContent(lesson.content, 180),
+                })
+              }
             />
           </motion.li>
         ))}
       </motion.ul>
+
+      <LockedLessonPreviewModal
+        open={Boolean(lockedPreview)}
+        onOpenChange={(open) => {
+          if (!open) setLockedPreview(null);
+        }}
+        courseTitle={course.title}
+        priceLabel={course.priceLabel}
+        lessonTitle={lockedPreview?.lesson.title ?? ""}
+        moduleTitle={lockedPreview?.moduleTitle ?? ""}
+        lessonIndex={lockedPreview?.index ?? 0}
+        durationMinutes={lockedPreview?.lesson.duration ?? 0}
+        excerpt={lockedPreview?.excerpt ?? ""}
+        coverImage={lockedPreview?.lesson.coverImage}
+      />
     </section>
   );
 }
@@ -123,7 +157,7 @@ function lessonStatus(
   lesson: Lesson,
   purchased: boolean,
   isLessonCompleted: (id: string) => boolean,
-  isLessonVisited: (id: string) => boolean
+  isLessonVisited: (id: string) => boolean,
 ): LessonStatus {
   if (isLessonCompleted(lesson.id)) return "completed";
   if (purchased && isLessonVisited(lesson.id)) return "in_progress";
@@ -138,6 +172,7 @@ interface LessonCardProps {
   status: LessonStatus;
   index: number;
   reduceMotion: boolean;
+  onLockedClick: () => void;
 }
 
 function LessonCard({
@@ -148,6 +183,7 @@ function LessonCard({
   status,
   index,
   reduceMotion,
+  onLockedClick,
 }: LessonCardProps) {
   const href = `/courses/${courseSlug}/lesson/${lesson.slug}`;
   const excerpt = excerptFromLessonContent(lesson.content, 130);
@@ -184,18 +220,22 @@ function LessonCard({
     >
       <CardShell
         href={purchased ? href : undefined}
+        onClick={purchased ? undefined : onLockedClick}
         className={cn(
-          "group flex h-full w-full flex-col rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+          "group flex h-full w-full flex-col rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2",
+          !purchased && "cursor-pointer text-left",
         )}
         ariaLabel={
-          purchased ? `${actionLabel}: ${lesson.title}` : lesson.title
+          purchased
+            ? `${actionLabel}: ${lesson.title}`
+            : `Preview locked lesson: ${lesson.title}`
         }
       >
         <Card
           className={cn(
             "flex h-full min-h-0 flex-col overflow-hidden pt-0",
             "border-zinc-200/80 transition-shadow duration-200",
-            "group-hover:border-primary/35 group-hover:shadow-lg"
+            "group-hover:border-primary/35 group-hover:shadow-lg",
           )}
         >
           <div className="relative aspect-video w-full shrink-0 overflow-hidden bg-zinc-100">
@@ -214,6 +254,12 @@ function LessonCard({
             <span className="pointer-events-none absolute left-3 top-3 rounded-full bg-primary-foreground/95 px-2.5 py-0.5 text-[11px] font-medium text-primary shadow-sm">
               Lesson {index + 1}
             </span>
+            {!purchased ? (
+              <span className="pointer-events-none absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-zinc-900/75 px-2 py-0.5 text-[11px] font-medium text-white backdrop-blur-sm">
+                <Lock className="h-3 w-3" aria-hidden />
+                Locked
+              </span>
+            ) : null}
           </div>
           <CardHeader className="shrink-0 space-y-2">
             <p className="text-xs font-medium uppercase tracking-wider text-zinc-500 transition-colors group-hover:text-primary/80">
@@ -240,22 +286,35 @@ function LessonCard({
           <CardContent className="min-h-0 flex-1">
             <p className="text-sm leading-relaxed text-zinc-600">{excerpt}</p>
           </CardContent>
-          {purchased ? (
-            <CardFooter className="mt-auto shrink-0">
+          <CardFooter className="mt-auto shrink-0">
+            {purchased ? (
               <span
                 className={cn(
                   buttonVariants({
                     variant: "default",
                     size: "default",
                   }),
-                  "pointer-events-none transition-transform duration-200 group-hover:gap-2.5"
+                  "pointer-events-none transition-transform duration-200 group-hover:gap-2.5",
                 )}
               >
                 <PlayCircle className="h-4 w-4" aria-hidden />
                 {actionLabel}
               </span>
-            </CardFooter>
-          ) : null}
+            ) : (
+              <span
+                className={cn(
+                  buttonVariants({
+                    variant: "outline",
+                    size: "default",
+                  }),
+                  "pointer-events-none gap-2",
+                )}
+              >
+                <Lock className="h-4 w-4" aria-hidden />
+                Preview lesson
+              </span>
+            )}
+          </CardFooter>
         </Card>
       </CardShell>
     </motion.div>
@@ -264,11 +323,13 @@ function LessonCard({
 
 function CardShell({
   href,
+  onClick,
   className,
   ariaLabel,
   children,
 }: {
   href?: string;
+  onClick?: () => void;
   className?: string;
   ariaLabel: string;
   children: ReactNode;
@@ -282,8 +343,13 @@ function CardShell({
   }
 
   return (
-    <div className={className} aria-label={ariaLabel}>
+    <button
+      type="button"
+      className={className}
+      aria-label={ariaLabel}
+      onClick={onClick}
+    >
       {children}
-    </div>
+    </button>
   );
 }

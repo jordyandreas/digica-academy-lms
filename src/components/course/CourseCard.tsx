@@ -74,7 +74,7 @@ export function CourseCard({ course, variant = "default" }: CourseCardProps) {
           </span>
         </div>
 
-        {isEnrolled || progressPercent > 0 ? (
+        {isLoggedIn && isEnrolled ? (
           <div className="mt-1 space-y-1">
             <div className="flex justify-between text-[11px] text-zinc-500">
               <span>Progress</span>
