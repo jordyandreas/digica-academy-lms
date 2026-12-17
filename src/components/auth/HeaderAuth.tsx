@@ -61,12 +61,22 @@ function LoggedInActions({
               "relative shrink-0 rounded-full p-0 hover:bg-transparent",
               variant === "compact" ? "h-9 w-9" : "h-10 w-10"
             )}
-            aria-label="Account menu"
+            aria-label={
+              hasCertificates
+                ? "Account menu, e-certificate available"
+                : "Account menu"
+            }
           >
             <UserAvatar
               size={variant === "compact" ? "sm" : "md"}
               className="h-full w-full"
             />
+            {hasCertificates ? (
+              <span
+                className="absolute right-0 top-0 h-2.5 w-2.5 rounded-full bg-primary ring-2 ring-white"
+                aria-hidden
+              />
+            ) : null}
           </Button>
         </DialogTrigger>
         <DialogContent
